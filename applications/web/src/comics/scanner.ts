@@ -124,7 +124,7 @@ export const comicScanState: ComicScanState =
     last: null,
   })
 
-const FILE_TIMEOUT_MS = 150_000
+const FILE_TIMEOUT_MS = 60_000
 const SLOW_FILE_MS = 5_000
 const PROGRESS_EVERY = 20
 
@@ -214,6 +214,7 @@ async function scanFolder(root: string): Promise<ComicScanResult> {
         msg: "Comics scan progress",
         done: comicScanState.done,
         of: files.length,
+        next: relativePath,
       })
     }
     const fileStarted = Date.now()
@@ -234,16 +235,24 @@ async function scanFolder(root: string): Promise<ComicScanResult> {
       let pageCount: number | null = null
       let coverPath: string | null = existing?.coverPath ?? null
       try {
-        const archive = await withTimeout(
-          readComicArchive(full),
+        // reading the pages and making the cover share one time limit
+        const read = await withTimeout(
+          (async () => {
+            const archive = await readComicArchive(full)
+            if (!archive.firstPage) {
+              return { pageCount: archive.pageCount, cover: null }
+            }
+            const coverFilename = coverNameFor(relativePath)
+            const ok = await writeCover(coverFilename, archive.firstPage)
+            return {
+              pageCount: archive.pageCount,
+              cover: ok ? coverFilename : null,
+            }
+          })(),
           FILE_TIMEOUT_MS,
         )
-        pageCount = archive.pageCount
-        if (archive.firstPage) {
-          const coverFilename = coverNameFor(relativePath)
-          const ok = await writeCover(coverFilename, archive.firstPage)
-          coverPath = ok ? coverFilename : null
-        }
+        pageCount = read.pageCount
+        if (read.cover) coverPath = read.cover
       } catch (err) {
         // The file is still listed and downloadable, just without a cover
         logger.warn({ msg: "Could not read comic archive", full, err })

@@ -5,17 +5,17 @@ import { promisify } from "node:util"
 import yauzl from "yauzl"
 
 /**
- * Reads page images out of a comic archive. A CBZ is a zip and goes through
- * yauzl. Anything else (CBR is RAR, CB7 is 7-zip) goes through bsdtar, which
- * the server image installs from libarchive-tools. The format is sniffed from
- * the first bytes, not the extension: many ".cbr" files are really zips.
+ * Reads page images out of a comic archive with bsdtar, which the server image
+ * installs from libarchive-tools and which reads zip (CBZ), RAR (CBR) and 7-zip
+ * (CB7) alike, whatever the file is called: many ".cbr" files are really zips.
+ * yauzl stays only as a fallback for zips when bsdtar is not installed.
  */
 
 const execFileAsync = promisify(execFile)
 
 const IMAGE_ENTRY = /\.(jpe?g|png|webp|gif|avif)$/i
 const MAX_PAGE_BYTES = 80 * 1024 * 1024
-const BSDTAR_TIMEOUT_MS = 120_000
+const BSDTAR_TIMEOUT_MS = 30_000
 
 export type ArchiveKind = "zip" | "other"
 
@@ -165,6 +165,45 @@ export type ComicArchiveInfo = {
   firstPage: Buffer | null
 }
 
+/** The comic with its page images listed and the first page read, via bsdtar. */
+async function readViaBsdtar(filepath: string): Promise<ComicArchiveInfo> {
+  const pages = sortPageEntries(
+    (await listWithBsdtar(filepath)).filter(isPageEntry),
+  )
+  const first = pages[0]
+  if (!first) return { pageCount: 0, firstPage: null }
+  return {
+    pageCount: pages.length,
+    firstPage: await readWithBsdtar(filepath, first),
+  }
+}
+
+/**
+ * The same through yauzl. Only a fallback for a machine without bsdtar: on a
+ * real library it stalled for minutes on some CBZ files that bsdtar lists in a
+ * tenth of a second.
+ */
+export async function readZipArchive(
+  filepath: string,
+): Promise<ComicArchiveInfo> {
+  const pages = sortPageEntries((await listZip(filepath)).filter(isPageEntry))
+  const first = pages[0]
+  if (!first) return { pageCount: 0, firstPage: null }
+  return {
+    pageCount: pages.length,
+    firstPage: await readZipEntry(filepath, first),
+  }
+}
+
+function isMissingBinary(err: unknown): boolean {
+  return (
+    typeof err === "object" &&
+    err !== null &&
+    "code" in err &&
+    err.code === "ENOENT"
+  )
+}
+
 /**
  * Page count and the first page image. The first page is the cover. An archive
  * with no readable page images gives pageCount 0 and no cover; an archive that
@@ -173,16 +212,12 @@ export type ComicArchiveInfo = {
 export async function readComicArchive(
   filepath: string,
 ): Promise<ComicArchiveInfo> {
-  const kind = await sniffArchive(filepath)
-  const all =
-    kind === "zip" ? await listZip(filepath) : await listWithBsdtar(filepath)
-  const pages = sortPageEntries(all.filter(isPageEntry))
-  const first = pages[0]
-  if (!first) return { pageCount: 0, firstPage: null }
-
-  const firstPage =
-    kind === "zip"
-      ? await readZipEntry(filepath, first)
-      : await readWithBsdtar(filepath, first)
-  return { pageCount: pages.length, firstPage }
+  try {
+    return await readViaBsdtar(filepath)
+  } catch (err) {
+    if (isMissingBinary(err) && (await sniffArchive(filepath)) === "zip") {
+      return readZipArchive(filepath)
+    }
+    throw err
+  }
 }

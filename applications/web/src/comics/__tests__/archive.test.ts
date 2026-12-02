@@ -12,6 +12,7 @@ import {
   escapeTarPattern,
   isPageEntry,
   readComicArchive,
+  readZipArchive,
   sniffArchive,
   sortPageEntries,
 } from "../archive"
@@ -94,6 +95,35 @@ describe("readComicArchive with a zip", () => {
     const info = await readComicArchive(path)
     expect(info.pageCount).toBe(3)
     expect(info.firstPage?.equals(page1)).toBe(true)
+  })
+
+  it("reads the same zip through the yauzl fallback", async () => {
+    const path = join(dir, "fallback.cbz")
+    await makeZip(path, [
+      ["02.png", page2],
+      ["01.png", page1],
+    ])
+    const info = await readZipArchive(path)
+    expect(info.pageCount).toBe(2)
+    expect(info.firstPage?.equals(page1)).toBe(true)
+  })
+
+  it("reads a zip whose pages sit flat and in a folder alike", async () => {
+    const flat = join(dir, "flat.cbz")
+    await makeZip(flat, [
+      ["Title 021 (2026) (Digital) 02101.jpg", page1],
+      ["Title 021 (2026) (Digital) 02102.jpg", page2],
+    ])
+    const folder = join(dir, "folder.cbz")
+    await makeZip(folder, [
+      ["Title 019/Title 019 00001.jpg", page1],
+      ["Title 019/Title 019 00002.jpg", page2],
+    ])
+    for (const path of [flat, folder]) {
+      const info = await readComicArchive(path)
+      expect(info.pageCount).toBe(2)
+      expect(info.firstPage?.equals(page1)).toBe(true)
+    }
   })
 
   it("gives no cover for an archive without images", async () => {
