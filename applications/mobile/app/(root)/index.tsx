@@ -23,6 +23,7 @@ import { Menu } from "@/components/ui/menu"
 import { Text } from "@/components/ui/text"
 import { type BookWithRelations } from "@/database/books"
 import { type Collection } from "@/database/collections"
+import { useComicSeries } from "@/hooks/useComicsServer"
 import { useIsFocused } from "@/hooks/useIsFocused"
 import { useListAllServerBooks } from "@/hooks/useListAllServerBooks"
 import { buildAuthorCollections } from "@/lib/authorCollections"
@@ -60,6 +61,7 @@ async function pickBookFile() {
 
 export default function Home() {
   const router = useRouter()
+  const { series: comicSeries } = useComicSeries()
   const dispatch = useAppDispatch()
   const [{ showCurrentlyReading }] = useLibraryLook()
 
@@ -177,6 +179,15 @@ export default function Home() {
                 title: "Archive",
                 onPress: () => router.push("/archive"),
               },
+              ...(comicSeries.length > 0
+                ? [
+                    {
+                      id: "comics",
+                      title: "Comics",
+                      onPress: () => router.push("/comics"),
+                    },
+                  ]
+                : []),
               {
                 id: "settings",
                 title: "Settings",

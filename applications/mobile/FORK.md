@@ -36,6 +36,7 @@
 | Login / server                                        | `server.tsx` (add server), `components/LoginButton.tsx` (browser login through the server)                                              |
 | Series list                                           | `series-list.tsx` (Library menu, Series): your series as swipeable piles                                                                |
 | Archive                                               | `archive.tsx` (Library menu, Archive): books moved to the backroom                                                                      |
+| Comics                                                | `comics.tsx` and `comic-series/[key].tsx` (Library menu, Comics): comics on the server, listed only                                     |
 | Author collections                                    | `author-collections.tsx` (all authors with two or more books), `author-collection/[author].tsx`                                         |
 | Read or listen sheet                                  | `read-or-listen.tsx`: form sheet that asks Read, Read along or Listen when opening a book from a pile                                   |
 | Add to collection                                     | `add-to-collection.tsx`: form sheet around `components/AddToCollectionSheet.tsx`                                                        |
@@ -539,3 +540,16 @@ no minimized state of its own.
 - Build 21: tap a pile cover opens the book (Read or Listen sheet), swipeable piles.
 - Build 22: shuffling piles with real covers behind, a flick swaps the book, a tap opens the pile, series of one are hidden.
 - Build 23: Archive (shared backroom) and the library hiding archived books.
+- Build 24: Comics list (cover grid per title, large number on each cover); the server lists comics from a folder and serves them over OPDS.
+
+## Comics
+
+The server can list comic files (CBZ, CBR) from a folder (`STORYTELLER_COMICS_DIR`,
+see applications/web `src/comics`). The phone only lists them: the home menu shows
+"Comics" when the server has any (`app/(root)/comics.tsx`), one cover per title with
+the number of issues. A title opens a grid of covers (`app/(root)/comic-series/[key].tsx`)
+with the number printed large across each cover's bottom-left corner (V2 for a
+volume, 19 for an issue, `lib/comics.ts` sizes it). There is no reading and no
+download here: Chunky or another reader opens the same files over the server's
+OPDS feed. Covers load from `/api/v2/comics/<uuid>/cover` with the access token.
+Comics come from the first configured server.

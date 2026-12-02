@@ -10,6 +10,7 @@ import { type Position } from "@storyteller-platform/web/src/database/positions"
 import { type Status } from "@storyteller-platform/web/src/database/statuses"
 
 import { upsertServerBooks } from "@/database/serverBooks"
+import { type ComicSeriesDetail, type ComicSeriesEntry } from "@/lib/comics"
 import { type ReadiumLocator } from "@/modules/readium/src/Readium.types"
 import { type UUID } from "@/uuid"
 
@@ -327,6 +328,21 @@ export const serverApi = createApi({
         body,
       }),
     }),
+    listComicSeries: build.query<
+      { series: ComicSeriesEntry[] },
+      { serverUuid: UUID }
+    >({
+      query: ({ serverUuid }) => ({ url: "/comics", serverUuid }),
+    }),
+    getComicSeries: build.query<
+      ComicSeriesDetail,
+      { serverUuid: UUID; seriesKey: string }
+    >({
+      query: ({ serverUuid, seriesKey }) => ({
+        url: `/comics/series/${encodeURIComponent(seriesKey)}`,
+        serverUuid,
+      }),
+    }),
     syncBooksToDrive: build.mutation<
       DriveSyncResponse,
       { serverUuid: UUID; books: UUID[]; overwrite?: boolean }
@@ -351,6 +367,8 @@ export const {
   useListDriveBooksQuery,
   useListKindleSentQuery,
   useSyncBooksToDriveMutation,
+  useListComicSeriesQuery,
+  useGetComicSeriesQuery,
 } = serverApi
 
 export function getDownloadUrl(
