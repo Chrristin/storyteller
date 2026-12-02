@@ -555,3 +555,14 @@ volume, 19 for an issue, `lib/comics.ts` sizes it). There is no reading and no
 download here: Chunky or another reader opens the same files over the server's
 OPDS feed. Covers load from `/api/v2/comics/<uuid>/cover` with the access token.
 Comics come from the first configured server.
+
+### Planned
+
+- Comic detail page: tapping a comic inside a title opens an enlarged cover with the
+  title, the V or issue number, a description from the internet (Comic Vine, key typed
+  in by the user, result cached on the server), page count and format, and the source
+  named under the description. No read button and no download. Mock it on the design
+  board first.
+- Follow titles and fetch new issues on a schedule from a source the user is entitled to
+  use (OPDS or RSS). Source not decided yet.
+- Random tilt styling on the Comics home row and the title screens, to match the rest.
