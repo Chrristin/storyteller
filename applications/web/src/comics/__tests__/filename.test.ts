@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import {
+  comicLabel,
   compareComics,
   comicFormat,
   isComicFile,
@@ -158,5 +159,14 @@ describe("file helpers", () => {
 
   it("reads the last extension as the format", () => {
     expect(comicFormat("a.cbr.cbz")).toBe("cbz")
+  })
+})
+
+describe("comicLabel", () => {
+  it("writes volumes with a capital V and issues as plain numbers", () => {
+    expect(comicLabel({ volume: 2, issueNumber: null })).toBe("V2")
+    expect(comicLabel({ volume: null, issueNumber: 19 })).toBe("19")
+    expect(comicLabel({ volume: null, issueNumber: 1.5 })).toBe("1.5")
+    expect(comicLabel({ volume: null, issueNumber: null })).toBe("")
   })
 })

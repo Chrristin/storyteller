@@ -9,7 +9,12 @@ import {
 
 export type SidebarGroup = SidebarBuiltinGroup
 
-type AppSidebarLabelKey = "home" | "books" | "alignmentQuality" | "archive"
+type AppSidebarLabelKey =
+  | "home"
+  | "books"
+  | "alignmentQuality"
+  | "archive"
+  | "comics"
 type LibraryLabelKey =
   | "Series.plain"
   | "Authors.plain"
@@ -135,6 +140,13 @@ const BUILTIN_META = {
     permission: "bookUpdate",
     labelNs: "AppSidebar",
     labelKey: "archive",
+  },
+  comics: {
+    icon: icon.LayoutGrid,
+    href: "/comics",
+    permission: "bookList",
+    labelNs: "AppSidebar",
+    labelKey: "comics",
   },
 } as const satisfies Record<SidebarBuiltinKey, BuiltinMeta>
 

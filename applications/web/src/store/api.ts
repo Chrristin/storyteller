@@ -36,6 +36,7 @@ import { type UpgradeResult } from "@/app/api/v2/books/[bookId]/upgrade-epub/rou
 import { type BackupInfo } from "@/backups"
 import { type LinkRunResult } from "@/bookLinker"
 import { type ChapterAudio } from "@/chapterAudio"
+import { type ComicSeriesDetail, type ComicSeriesEntry } from "@/comics/types"
 import { type ApiTokenCreate } from "@/database/apiTokenTypes"
 import { type ApiTokenSummary } from "@/database/apiTokens"
 import {
@@ -2895,6 +2896,14 @@ export const api = createApi({
         "Sidebar",
       ],
     }),
+    listComicSeries: build.query<{ series: ComicSeriesEntry[] }, void>({
+      query: () => ({ url: "/comics" }),
+    }),
+    getComicSeries: build.query<ComicSeriesDetail, string>({
+      query: (seriesKey) => ({
+        url: `/comics/series/${encodeURIComponent(seriesKey)}`,
+      }),
+    }),
     findDuplicates: build.mutation<DuplicatePreview, void>({
       query: () => ({ url: "/library/duplicates", params: { limit: 500 } }),
     }),
@@ -3279,6 +3288,8 @@ export const {
   useGetTitleCleanupPreviewQuery,
   useArchiveBooksMutation,
   useFindDuplicatesMutation,
+  useListComicSeriesQuery,
+  useGetComicSeriesQuery,
   useArchiveDuplicatesMutation,
   usePreviewBookLinksMutation,
   useRunBookLinksMutation,

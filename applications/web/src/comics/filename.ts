@@ -150,3 +150,16 @@ export function compareComics(
   }
   return a.title.localeCompare(b.title, undefined, { numeric: true })
 }
+
+/**
+ * The number printed large on a cover in the grid: "V2" for a volume, "19" or
+ * "1.5" for an issue, and nothing for a file with no number.
+ */
+export function comicLabel(comic: {
+  volume: number | null
+  issueNumber: number | null
+}): string {
+  if (comic.volume !== null) return `V${comic.volume}`
+  if (comic.issueNumber !== null) return String(comic.issueNumber)
+  return ""
+}
