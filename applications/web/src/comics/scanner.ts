@@ -104,15 +104,25 @@ export type ComicScanState = {
   last: (ComicScanResult & { finishedAt: string }) | null
 }
 
-/** What the scan is doing, for the status endpoint. */
-export const comicScanState: ComicScanState = {
-  running: false,
-  startedAt: null,
-  total: 0,
-  done: 0,
-  current: null,
-  last: null,
+declare global {
+  // Next.js builds the startup code and the API routes as separate bundles, so
+  // anything they share has to live on globalThis, like the other schedulers.
+  // eslint-disable-next-line no-var
+  var comicScanStateInstance: ComicScanState | undefined
+  // eslint-disable-next-line no-var
+  var comicScanPromise: Promise<ComicScanResult> | null | undefined
 }
+
+/** What the scan is doing, for the status endpoint. */
+export const comicScanState: ComicScanState =
+  (globalThis.comicScanStateInstance ??= {
+    running: false,
+    startedAt: null,
+    total: 0,
+    done: 0,
+    current: null,
+    last: null,
+  })
 
 const FILE_TIMEOUT_MS = 150_000
 const SLOW_FILE_MS = 5_000
@@ -128,8 +138,6 @@ function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
   return Promise.race([promise, timeout]).finally(() => clearTimeout(timer))
 }
 
-let scanning: Promise<ComicScanResult> | null = null
-
 /** Runs one scan. A scan already running is reused, not started twice. */
 export function scanComics(
   root: string | null = COMICS_DIR,
@@ -144,10 +152,10 @@ export function scanComics(
       failed: 0,
     })
   }
-  scanning ??= runScan(root).finally(() => {
-    scanning = null
+  globalThis.comicScanPromise ??= runScan(root).finally(() => {
+    globalThis.comicScanPromise = null
   })
-  return scanning
+  return globalThis.comicScanPromise
 }
 
 async function runScan(root: string): Promise<ComicScanResult> {

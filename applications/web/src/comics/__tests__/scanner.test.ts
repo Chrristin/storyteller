@@ -130,4 +130,8 @@ describe("scanComics", () => {
     expect(comicScanState.last).toMatchObject({ found: 2, added: 2 })
     await rm(dir, { recursive: true, force: true })
   })
+
+  it("keeps its state on globalThis so every bundle sees the same scan", () => {
+    expect(globalThis.comicScanStateInstance).toBe(comicScanState)
+  })
 })
