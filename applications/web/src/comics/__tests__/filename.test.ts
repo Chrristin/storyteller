@@ -170,3 +170,51 @@ describe("comicLabel", () => {
     expect(comicLabel({ volume: null, issueNumber: null })).toBe("")
   })
 })
+
+describe("names with release tags after the number (real files)", () => {
+  const seriesOf = (name: string) => parseComicFilename(name).seriesKey
+
+  it("groups issues with a year and release tags into the same series", () => {
+    expect(
+      seriesOf("Absolute Flash 013 (2026) (Digital) (Pyrate-DCP).cbz"),
+    ).toBe(seriesOf("Absolute Flash v01 - Of Two Worlds (1-6).cbr"))
+    expect(seriesOf("Batman 016 (2026) (digital) (Subrosa-DCP).cbz")).toBe(
+      seriesOf("Batman 001.cbr"),
+    )
+    expect(
+      seriesOf(
+        "Absolute Wonder Woman 026 (2027) (Digital) (Shan-Empire) (1).cbz",
+      ),
+    ).toBe(seriesOf("Absolute Wonder Woman v01 - The Last Amazon.cbr.cbz"))
+  })
+
+  it("reads the issue number past the tags", () => {
+    expect(
+      parseComicFilename("Lobo 009 (2026) (digital) (Etaryp-DCP).cbz"),
+    ).toMatchObject({ seriesTitle: "Lobo", issueNumber: 9 })
+    expect(
+      parseComicFilename(
+        "Absolute Flash 021 (2027) (Digital) (Shan-Empire).cbz",
+      ),
+    ).toMatchObject({ seriesTitle: "Absolute Flash", issueNumber: 21 })
+  })
+
+  it("keeps a range in the volume subtitle and a year with no number", () => {
+    expect(
+      parseComicFilename("Absolute Flash v01 - Of Two Worlds (1-6).cbr"),
+    ).toMatchObject({
+      seriesTitle: "Absolute Flash",
+      volume: 1,
+      subtitle: "Of Two Worlds",
+    })
+    expect(
+      parseComicFilename(
+        "Dark Knights of Steel - Allwinter (2025) (digital) (Son of Ultron-Empire).cbr",
+      ).seriesTitle,
+    ).toBe("Dark Knights of Steel - Allwinter (2025)")
+  })
+
+  it("does not take a year as the issue number", () => {
+    expect(parseComicFilename("Batman (2016).cbz").issueNumber).toBeNull()
+  })
+})

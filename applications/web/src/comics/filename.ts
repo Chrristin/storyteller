@@ -82,7 +82,12 @@ const VOLUME_PATTERN =
 const ISSUE_PATTERN = /^(?<series>.*?)[\s_-]*#?(?<issue>\d{1,4}(?:\.\d)?)$/
 
 export function parseComicFilename(filename: string): ParsedComicName {
-  const base = stripTags(stripExtensions(filename))
+  // "Batman 016 (2026)": a year after the number is a tag, not part of the
+  // title. A year before it ("Batman (2016) 012") stays, it tells series apart.
+  const base = stripTags(stripExtensions(filename)).replace(
+    /(\d)\s*\((?:19|20)\d{2}\)$/,
+    "$1",
+  )
 
   const volumeMatch = VOLUME_PATTERN.exec(base)
   if (volumeMatch?.groups?.["series"]) {
