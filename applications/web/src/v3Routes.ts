@@ -11,6 +11,7 @@ export const V3_ROOTS = [
   "ratings",
   "statuses",
   "collections",
+  "comics",
   "settings",
   "login",
   "init",
