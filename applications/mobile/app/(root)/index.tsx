@@ -23,6 +23,7 @@ import { Menu } from "@/components/ui/menu"
 import { Text } from "@/components/ui/text"
 import { type BookWithRelations } from "@/database/books"
 import { type Collection } from "@/database/collections"
+import { ComicsShelf } from "@/components/ComicsShelf"
 import { useComicSeries } from "@/hooks/useComicsServer"
 import { useIsFocused } from "@/hooks/useIsFocused"
 import { useListAllServerBooks } from "@/hooks/useListAllServerBooks"
@@ -236,6 +237,7 @@ export default function Home() {
         <AuthorCollectionsSection collections={authorCollections} />
         {renderSection("recently-added")}
         {renderSection("recently-completed")}
+        <ComicsShelf />
         {books.length === 0 && (
           <View className="bg-secondary mr-5 gap-3 rounded-xl p-4">
             <Text>You don’t have any books available, yet!</Text>

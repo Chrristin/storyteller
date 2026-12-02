@@ -1,5 +1,7 @@
 "use client"
 
+import { Fragment } from "react"
+
 import { useCommandSearch } from "@v3/_/components/command-search"
 import { AddSectionSection } from "@v3/_/components/home/AddSectionSection"
 import { GetStartedSection } from "@v3/_/components/home/GetStartedSection"
@@ -14,6 +16,8 @@ import { TooltipButton } from "@/app/(v3)/v3/_/components/ui/tooltip-button"
 import { type HomeSectionWithDetails } from "@/database/shelves"
 import * as icon from "@/icons"
 import { useListHomeSectionsQuery } from "@/store/api"
+
+import { ComicsRow } from "./ComicsRow"
 
 function Widget({
   section,
@@ -122,7 +126,10 @@ export function HomeSections({
       )}
     >
       {enabled.map((section, index) => (
-        <Section key={section.uuid} section={section} index={index} />
+        <Fragment key={section.uuid}>
+          {section.kind === "addSection" && <ComicsRow />}
+          <Section section={section} index={index} />
+        </Fragment>
       ))}
     </div>
   )
