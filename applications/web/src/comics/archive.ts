@@ -15,6 +15,7 @@ const execFileAsync = promisify(execFile)
 
 const IMAGE_ENTRY = /\.(jpe?g|png|webp|gif|avif)$/i
 const MAX_PAGE_BYTES = 80 * 1024 * 1024
+const BSDTAR_TIMEOUT_MS = 120_000
 
 export type ArchiveKind = "zip" | "other"
 
@@ -132,6 +133,7 @@ async function readZipEntry(
 async function listWithBsdtar(filepath: string): Promise<string[]> {
   const { stdout } = await execFileAsync("bsdtar", ["-tf", filepath], {
     maxBuffer: 16 * 1024 * 1024,
+    timeout: BSDTAR_TIMEOUT_MS,
   })
   return stdout.split("\n").filter((line) => line && !line.endsWith("/"))
 }
@@ -145,10 +147,15 @@ async function readWithBsdtar(
   filepath: string,
   entryName: string,
 ): Promise<Buffer> {
+  // -q stops after the first match, so a big archive is not read to the end
   const { stdout } = await execFileAsync(
     "bsdtar",
-    ["-xOf", filepath, "--", escapeTarPattern(entryName)],
-    { maxBuffer: MAX_PAGE_BYTES, encoding: "buffer" },
+    ["-q", "-xOf", filepath, "--", escapeTarPattern(entryName)],
+    {
+      maxBuffer: MAX_PAGE_BYTES,
+      encoding: "buffer",
+      timeout: BSDTAR_TIMEOUT_MS,
+    },
   )
   return stdout
 }

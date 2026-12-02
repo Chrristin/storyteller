@@ -1,0 +1,30 @@
+import { withHasPermission } from "@/auth/auth"
+import { comicScanState, scanComics } from "@/comics/scanner"
+import { COMICS_DIR } from "@/directories"
+
+export const dynamic = "force-dynamic"
+
+/**
+ * @summary What the comics scan is doing
+ * @desc Whether a scan is running, how far it is, and the result of the last
+ *       one. Open this in the browser to follow a scan.
+ */
+export const GET = withHasPermission("bookUpdate")(async () =>
+  Response.json({ enabled: COMICS_DIR !== null, ...comicScanState }),
+)
+
+/**
+ * @summary Scan the comics folder now
+ * @desc Starts a scan and returns at once. A scan already running is reused.
+ *       Follow it with GET on the same address.
+ */
+export const POST = withHasPermission("bookUpdate")(async () => {
+  if (!COMICS_DIR) {
+    return Response.json(
+      { message: "STORYTELLER_COMICS_DIR is not set" },
+      { status: 400 },
+    )
+  }
+  void scanComics()
+  return Response.json({ started: true }, { status: 202 })
+})

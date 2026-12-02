@@ -15,7 +15,7 @@ import {
   listComicsInSeries,
 } from "@/database/comics"
 
-import { scanComics } from "../scanner"
+import { comicScanState, scanComics } from "../scanner"
 
 let root: string
 let page: Buffer
@@ -113,6 +113,21 @@ describe("scanComics", () => {
     expect(result).toMatchObject({ added: 1, failed: 1 })
     const [comic] = await getAllComics()
     expect(comic?.coverPath).toBeNull()
+    await rm(dir, { recursive: true, force: true })
+  })
+
+  it("reports its progress and the result of the last scan", async () => {
+    using _ctx = setupTestDb()
+    const dir = await mkdtemp(join(tmpdir(), "comics-state-"))
+    await makeCbz(join(dir, "Saga 001.cbz"))
+    await makeCbz(join(dir, "Saga 002.cbz"))
+    const pending = scanComics(dir)
+    expect(comicScanState.running).toBe(true)
+    await pending
+    expect(comicScanState.running).toBe(false)
+    expect(comicScanState.total).toBe(2)
+    expect(comicScanState.done).toBe(2)
+    expect(comicScanState.last).toMatchObject({ found: 2, added: 2 })
     await rm(dir, { recursive: true, force: true })
   })
 })

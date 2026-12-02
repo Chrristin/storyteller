@@ -95,6 +95,39 @@ async function writeCover(
   }
 }
 
+export type ComicScanState = {
+  running: boolean
+  startedAt: string | null
+  total: number
+  done: number
+  current: string | null
+  last: (ComicScanResult & { finishedAt: string }) | null
+}
+
+/** What the scan is doing, for the status endpoint. */
+export const comicScanState: ComicScanState = {
+  running: false,
+  startedAt: null,
+  total: 0,
+  done: 0,
+  current: null,
+  last: null,
+}
+
+const FILE_TIMEOUT_MS = 150_000
+const SLOW_FILE_MS = 5_000
+const PROGRESS_EVERY = 20
+
+function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+  let timer: NodeJS.Timeout | undefined
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => {
+      reject(new Error(`took longer than ${Math.round(ms / 1000)} seconds`))
+    }, ms)
+  })
+  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer))
+}
+
 let scanning: Promise<ComicScanResult> | null = null
 
 /** Runs one scan. A scan already running is reused, not started twice. */
@@ -118,6 +151,22 @@ export function scanComics(
 }
 
 async function runScan(root: string): Promise<ComicScanResult> {
+  comicScanState.running = true
+  comicScanState.startedAt = new Date().toISOString()
+  comicScanState.total = 0
+  comicScanState.done = 0
+  comicScanState.current = null
+  try {
+    const result = await scanFolder(root)
+    comicScanState.last = { ...result, finishedAt: new Date().toISOString() }
+    return result
+  } finally {
+    comicScanState.running = false
+    comicScanState.current = null
+  }
+}
+
+async function scanFolder(root: string): Promise<ComicScanResult> {
   const result: ComicScanResult = {
     found: 0,
     added: 0,
@@ -144,11 +193,22 @@ async function runScan(root: string): Promise<ComicScanResult> {
   const seen = new Set<string>()
   const files = await listComicFiles(root)
   result.found = files.length
+  comicScanState.total = files.length
+  logger.info({ msg: "Comics scan started", root, files: files.length })
 
   for (const full of files) {
     const relativePath = relative(root, full)
     const filename = relativePath.split("/").pop() ?? relativePath
     seen.add(relativePath)
+    comicScanState.current = relativePath
+    if (comicScanState.done > 0 && comicScanState.done % PROGRESS_EVERY === 0) {
+      logger.info({
+        msg: "Comics scan progress",
+        done: comicScanState.done,
+        of: files.length,
+      })
+    }
+    const fileStarted = Date.now()
     try {
       const stats = await stat(full)
       const existing = known.get(relativePath)
@@ -166,7 +226,10 @@ async function runScan(root: string): Promise<ComicScanResult> {
       let pageCount: number | null = null
       let coverPath: string | null = existing?.coverPath ?? null
       try {
-        const archive = await readComicArchive(full)
+        const archive = await withTimeout(
+          readComicArchive(full),
+          FILE_TIMEOUT_MS,
+        )
         pageCount = archive.pageCount
         if (archive.firstPage) {
           const coverFilename = coverNameFor(relativePath)
@@ -199,6 +262,16 @@ async function runScan(root: string): Promise<ComicScanResult> {
     } catch (err) {
       logger.warn({ msg: "Could not scan comic", full, err })
       result.failed++
+    } finally {
+      comicScanState.done++
+      const took = Date.now() - fileStarted
+      if (took > SLOW_FILE_MS) {
+        logger.info({
+          msg: "Slow comic file",
+          file: relativePath,
+          seconds: Math.round(took / 1000),
+        })
+      }
     }
   }
 
