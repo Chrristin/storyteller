@@ -215,6 +215,9 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     },
     android: {
       package: IS_DEV ? `${ANDROID_PACKAGE}.dev` : ANDROID_PACKAGE,
+      // The GitHub build sets this to its run number, so every build is a higher
+      // version than the one before and Android treats it as a real update.
+      versionCode: Number(process.env["ANDROID_VERSION_CODE"]) || 1,
       adaptiveIcon: {
         foregroundImage: "./assets/Storyteller_Adaptive.png",
         backgroundColor: "#FFF8EE",

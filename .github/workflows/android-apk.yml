@@ -69,6 +69,8 @@ jobs:
         run: yarn workspaces focus @storyteller-platform/mobile
 
       - name: Prebuild
+        env:
+          ANDROID_VERSION_CODE: ${{ github.run_number }}
         run: yarn workspace @storyteller-platform/mobile expo prebuild -p android
 
       - name: Use your signing key
