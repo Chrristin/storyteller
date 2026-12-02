@@ -85,6 +85,26 @@ export async function register() {
   }
 
   try {
+    const { COMICS_DIR } = await import("./directories")
+    if (COMICS_DIR) {
+      const { scanComics, pruneComicCovers } = await import("./comics/scanner")
+      const scan = () =>
+        scanComics()
+          .then(() => pruneComicCovers())
+          .catch((err: unknown) => {
+            logger.error({ msg: "Comics scan failed", err })
+          })
+      // not awaited: a big folder must not hold up the server starting
+      void scan()
+      const cron = await import("node-cron")
+      cron.schedule("*/30 * * * *", () => void scan())
+    }
+  } catch (err) {
+    logger.error("Failed to initiate comics scanning")
+    logger.error(err)
+  }
+
+  try {
     const { getLibraryTidyScheduler } = await import("./libraryTidyScheduler")
     await getLibraryTidyScheduler().refresh()
   } catch (err) {

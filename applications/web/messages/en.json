@@ -216,6 +216,7 @@
   "Opds": {
     "catalog": "Storyteller Catalog",
     "allBooks": "All Books",
+    "comics": "Comics",
     "searchResults": "Search results for {query}",
     "searchName": "Storyteller Search",
     "searchDescription": "Search your Storyteller library.",

@@ -29,3 +29,8 @@ export const CACHE_DIR = join(DATA_DIR, "cache")
 export const BACKUP_DIR = join(DATA_DIR, "backups")
 
 export const LOG_DIR = join(DATA_DIR, "logs")
+
+/** Folder of comic files to list and serve over OPDS, or null when off. */
+export const COMICS_DIR = env.STORYTELLER_COMICS_DIR || null
+
+export const COMIC_COVERS_DIR = join(DATA_DIR, "comic-covers")

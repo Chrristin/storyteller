@@ -48,6 +48,12 @@ export const documentedServerEnvVars = {
     .describe(
       "Directory where Storyteller stores its library-managed files (synced books, audio, covers). | `STORYTELLER_DATA_DIR/assets`",
     ),
+  STORYTELLER_COMICS_DIR: z
+    .string()
+    .optional()
+    .describe(
+      "Folder of comic files (CBZ, CBR) to list and serve over OPDS. Read only: Storyteller never changes files in it. Comics are off when this is not set. | not set",
+    ),
   STORYTELLER_SCRATCH_DIR: z
     .string()
     .optional()

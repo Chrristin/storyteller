@@ -1822,3 +1822,24 @@ CREATE TABLE book_join_exclusion (
   UNIQUE (book_a_uuid, book_b_uuid)
 );
 CREATE INDEX idx_book_join_exclusion_b ON book_join_exclusion (book_b_uuid);
+CREATE TABLE comic (
+  uuid TEXT PRIMARY KEY,
+  relative_path TEXT NOT NULL UNIQUE,
+  filename TEXT NOT NULL,
+  format TEXT NOT NULL,
+  title TEXT NOT NULL,
+  series_title TEXT NOT NULL,
+  series_key TEXT NOT NULL,
+  volume INTEGER,
+  issue_number REAL,
+  subtitle TEXT,
+  page_count INTEGER,
+  size_bytes INTEGER NOT NULL,
+  mtime_ms INTEGER NOT NULL,
+  cover_path TEXT,
+  missing INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX idx_comic_series_key ON comic (series_key);

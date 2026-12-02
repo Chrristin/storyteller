@@ -710,6 +710,26 @@ export interface HardcoverIdentity {
   status: Generated<HardcoverIdentityStatus>
 }
 
+export interface Comic {
+  coverPath: string | null
+  createdAt: Generated<string>
+  filename: string
+  format: string
+  issueNumber: number | null
+  missing: Generated<number>
+  mtimeMs: number
+  pageCount: number | null
+  relativePath: string
+  seriesKey: string
+  seriesTitle: string
+  sizeBytes: number
+  subtitle: string | null
+  title: string
+  updatedAt: Generated<string>
+  uuid: string
+  volume: number | null
+}
+
 export interface TitleCleanupLog {
   appliedAt: Generated<string>
   batchId: string
@@ -800,6 +820,7 @@ export interface DB {
   changelog: Changelog
   collection: Collection
   collectionToUser: CollectionToUser
+  comic: Comic
   creator: Creator
   deviceAuthorization: DeviceAuthorization
   ebook: Ebook

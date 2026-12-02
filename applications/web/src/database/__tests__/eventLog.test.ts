@@ -170,6 +170,7 @@ const TABLES = {
   hardcoverIdentity: { exclude: "fork-only Hardcover suggestions" },
   bookJoinExclusion: { exclude: "fork-only do-not-join pairs from Split" },
   titleCleanupLog: { exclude: "fork-only title clean-up undo log" },
+  comic: { exclude: "fork-only comic files listed over OPDS, server-internal" },
   googleDriveConfig: {
     exclude: "fork-only Google Drive sign-in, server-internal",
   },

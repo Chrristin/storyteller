@@ -37,6 +37,7 @@ import {
   countBooks,
   getBooks,
 } from "@/database/books"
+import { countComics } from "@/database/comics"
 import {
   type FacetValue,
   type FacetViewer,
@@ -45,6 +46,7 @@ import {
 } from "@/database/libraryCounts"
 import { type OpdsFormat, OpdsFormatSchema } from "@/database/settingsTypes"
 import { getShelfBooks } from "@/database/shelves"
+import { COMICS_DIR } from "@/directories"
 import {
   FACET_BOOKS,
   type FacetBooksDef,
@@ -120,13 +122,16 @@ export const createOpenSearchDescription = () => {
 </OpenSearchDescription>`
 }
 
-const feedId = (selfPath: string): string => {
+export const feedId = (selfPath: string): string => {
   const slug =
     selfPath.replace(/^\/opds\/v[12]\/?/, "").replace(/\//g, ":") || "catalog"
   return `urn:storyteller:opds:${slug}`
 }
 
-const feedType = (version: OpdsVersion, kind: "navigation" | "acquisition") => {
+export const feedType = (
+  version: OpdsVersion,
+  kind: "navigation" | "acquisition",
+) => {
   if (version === "v2") {
     return OPDS_JSON
   }
@@ -134,7 +139,7 @@ const feedType = (version: OpdsVersion, kind: "navigation" | "acquisition") => {
   return kind === "navigation" ? ATOM_NAV : ATOM_ACQ
 }
 
-const searchLinks = (version: OpdsVersion): Link[] => {
+export const searchLinks = (version: OpdsVersion): Link[] => {
   if (version === "v2") {
     return [
       new Link({
@@ -215,7 +220,7 @@ const parseFormat = (
   choices: readonly OpdsFormat[],
 ): OpdsFormat | null => z.enum(choices).safeParse(raw).data ?? null
 
-const authenticate = () =>
+export const authenticate = () =>
   new Properties({
     authenticate: new Link({
       href: "/opds/auth/auth.json",
@@ -376,13 +381,15 @@ const latestModified = (books: BookWithRelations[]): string => {
   return new Date(latest).toISOString()
 }
 
-interface ResolvedPagination {
+export interface ResolvedPagination {
   currentPage: number
   pageSize: number
   offset: number
 }
 
-const resolvePagination = (ctx: BuildContext): ResolvedPagination | null => {
+export const resolvePagination = (
+  ctx: BuildContext,
+): ResolvedPagination | null => {
   if (!ctx.pageSize) {
     return null
   }
@@ -394,7 +401,7 @@ const resolvePagination = (ctx: BuildContext): ResolvedPagination | null => {
   }
 }
 
-const pageLinks = (
+export const pageLinks = (
   ctx: BuildContext,
   kind: "navigation" | "acquisition",
   selfPath: string,
@@ -634,7 +641,7 @@ const buildBooksFeed = async (
   })
 }
 
-const navLink = (
+export const navLink = (
   ctx: BuildContext,
   href: string,
   title: string,
@@ -651,7 +658,7 @@ const navLink = (
       : { properties: new Properties({ numberOfItems: count }) }),
   })
 
-const navFeed = (
+export const navFeed = (
   ctx: BuildContext,
   title: string,
   selfPath: string,
@@ -722,6 +729,7 @@ const sectionValues = async (
 export const buildRootCatalog = async (ctx: BuildContext): Promise<Feed> => {
   const base = baseFor(ctx.version)
   const collections = await sectionValues(ctx, "collections")
+  const comicCount = COMICS_DIR ? await countComics() : 0
 
   return navFeed(
     ctx,
@@ -729,6 +737,17 @@ export const buildRootCatalog = async (ctx: BuildContext): Promise<Feed> => {
     base,
     [
       navLink(ctx, `${base}/books`, t("Opds.allBooks"), "acquisition"),
+      ...(comicCount > 0
+        ? [
+            navLink(
+              ctx,
+              `${base}/comics`,
+              t("Opds.comics"),
+              "navigation",
+              comicCount,
+            ),
+          ]
+        : []),
       ...OPDS_FACET_SECTIONS.map((section) =>
         navLink(
           ctx,
