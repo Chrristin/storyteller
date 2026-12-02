@@ -33,6 +33,7 @@ export function useComicSeries() {
     accessToken,
     series: query.data?.series ?? [],
     isLoading: query.isLoading,
+    isFetching: query.isFetching,
     isError: query.isError,
     refetch: query.refetch,
   }

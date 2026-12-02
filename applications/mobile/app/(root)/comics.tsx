@@ -1,5 +1,11 @@
 import { useRouter } from "expo-router"
-import { Pressable, ScrollView, View, useWindowDimensions } from "react-native"
+import {
+  Pressable,
+  RefreshControl,
+  ScrollView,
+  View,
+  useWindowDimensions,
+} from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 import { ComicCover } from "@/components/ComicCover"
@@ -17,7 +23,15 @@ export default function ComicsScreen() {
   const router = useRouter()
   const dimensions = useWindowDimensions()
   const insets = useSafeAreaInsets()
-  const { server, accessToken, series, isLoading, isError } = useComicSeries()
+  const {
+    server,
+    accessToken,
+    series,
+    isLoading,
+    isFetching,
+    isError,
+    refetch,
+  } = useComicSeries()
 
   const contentWidth =
     dimensions.width - (SIDE + Math.max(insets.left, insets.right)) * 2
@@ -29,6 +43,14 @@ export default function ComicsScreen() {
     <ScreenHeader title="Comics">
       <ScrollView
         className="w-full flex-1"
+        refreshControl={
+          <RefreshControl
+            refreshing={isFetching}
+            onRefresh={() => {
+              void refetch()
+            }}
+          />
+        }
         contentContainerStyle={{
           paddingHorizontal: SIDE + Math.max(insets.left, insets.right),
         }}

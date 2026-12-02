@@ -1,6 +1,11 @@
 import { skipToken } from "@reduxjs/toolkit/query"
 import { useLocalSearchParams } from "expo-router"
-import { ScrollView, View, useWindowDimensions } from "react-native"
+import {
+  RefreshControl,
+  ScrollView,
+  View,
+  useWindowDimensions,
+} from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 import { ComicCover } from "@/components/ComicCover"
@@ -24,9 +29,10 @@ export default function ComicSeriesScreen() {
   const dimensions = useWindowDimensions()
   const insets = useSafeAreaInsets()
   const { server, accessToken } = useComicsServer()
-  const { data, isLoading, isError } = useGetComicSeriesQuery(
-    server && key ? { serverUuid: server.uuid, seriesKey: key } : skipToken,
-  )
+  const { data, isLoading, isFetching, isError, refetch } =
+    useGetComicSeriesQuery(
+      server && key ? { serverUuid: server.uuid, seriesKey: key } : skipToken,
+    )
 
   const contentWidth =
     dimensions.width - (SIDE + Math.max(insets.left, insets.right)) * 2
@@ -38,6 +44,14 @@ export default function ComicSeriesScreen() {
     <ScreenHeader title={data?.seriesTitle ?? "Comics"}>
       <ScrollView
         className="w-full flex-1"
+        refreshControl={
+          <RefreshControl
+            refreshing={isFetching}
+            onRefresh={() => {
+              void refetch()
+            }}
+          />
+        }
         contentContainerStyle={{
           paddingHorizontal: SIDE + Math.max(insets.left, insets.right),
         }}

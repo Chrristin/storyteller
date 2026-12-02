@@ -62,7 +62,7 @@ async function pickBookFile() {
 
 export default function Home() {
   const router = useRouter()
-  const { series: comicSeries } = useComicSeries()
+  const { series: comicSeries, refetch: refetchComics } = useComicSeries()
   const dispatch = useAppDispatch()
   const [{ showCurrentlyReading }] = useLibraryLook()
 
@@ -215,6 +215,7 @@ export default function Home() {
             refreshing={isLoading}
             onRefresh={() => {
               refetch()
+              void refetchComics()
             }}
           />
         }
