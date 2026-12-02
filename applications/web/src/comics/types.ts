@@ -24,3 +24,22 @@ export type ComicSeriesDetail = {
   seriesTitle: string
   comics: ComicListEntry[]
 }
+
+/** What GET /api/v2/comics/scan returns. */
+export type ComicScanStatus = {
+  enabled: boolean
+  running: boolean
+  startedAt: string | null
+  total: number
+  done: number
+  current: string | null
+  last: {
+    found: number
+    added: number
+    updated: number
+    unchanged: number
+    missing: number
+    failed: number
+    finishedAt: string
+  } | null
+}

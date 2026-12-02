@@ -1339,6 +1339,14 @@
       "maintenance": {
         "title": "Maintenance",
         "sections": {
+          "comicsScan": {
+            "title": "Comics scan",
+            "description": "Reads the comics folder again. New, moved and renamed comics show up, and removed ones are hidden. Unchanged files are not read again. This also runs by itself every 30 minutes.",
+            "scanComics": "Scan comics",
+            "scanRunning": "Scanning: {done} of {total}",
+            "notConfigured": "No comics folder is set on this server.",
+            "lastResult": "Last scan: {found} found, {added} added, {updated} changed, {missing} gone, {failed} failed."
+          },
           "scan": {
             "title": "Library scan",
             "description": "Will re-read every import path and all book metadata, even for unchanged files.",

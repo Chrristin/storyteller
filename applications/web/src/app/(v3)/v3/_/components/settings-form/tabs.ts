@@ -73,6 +73,12 @@ export const SETTINGS_SECTIONS = [
     permission: "bookProcess",
   },
   {
+    id: "comicsScan",
+    page: "maintenance",
+    key: "comicsScan",
+    permission: "bookUpdate",
+  },
+  {
     id: "joinFormats",
     page: "maintenance",
     key: "joinFormats",

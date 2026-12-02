@@ -32,9 +32,11 @@ import {
   useGetBooksCacheUsageQuery,
   useGetMaintenanceStorageQuery,
   useGetOrphansQuery,
+  useGetComicScanStateQuery,
   useGetPathsStatusQuery,
   useGetScanStateQuery,
   usePreviewPathRewriteMutation,
+  useStartComicScanMutation,
   useTriggerScanMutation,
 } from "@/store/api"
 import { formatBytes } from "@/strings"
@@ -89,6 +91,58 @@ function LibraryScanSection() {
         )}
 
         <SettingsLink section="scanning">{t("scheduleLink")}</SettingsLink>
+      </SettingsCard>
+    </SettingsSection>
+  )
+}
+
+function ComicsScanSection() {
+  const t = useTranslation("SettingsPage.tabs.maintenance.sections.comicsScan")
+  const { data: state } = useGetComicScanStateQuery(undefined, {
+    pollingInterval: 3_000,
+  })
+  const [startScan, { isLoading: isStarting }] = useStartComicScanMutation()
+
+  return (
+    <SettingsSection id="comicsScan">
+      <SettingsCard title={t("title")} description={t("description")}>
+        {state && !state.enabled ? (
+          <p className="text-muted-foreground text-sm">{t("notConfigured")}</p>
+        ) : (
+          <>
+            <div className="flex items-center gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={!state || state.running || isStarting}
+                onClick={() => {
+                  void startScan()
+                }}
+              >
+                {t("scanComics")}
+              </Button>
+            </div>
+
+            {state?.running && (
+              <p className="text-muted-foreground text-sm">
+                {t("scanRunning", { done: state.done, total: state.total })}
+              </p>
+            )}
+
+            {state && !state.running && state.last && (
+              <p className="text-muted-foreground text-sm">
+                {t("lastResult", {
+                  found: state.last.found,
+                  added: state.last.added,
+                  updated: state.last.updated,
+                  missing: state.last.missing,
+                  failed: state.last.failed,
+                })}
+              </p>
+            )}
+          </>
+        )}
       </SettingsCard>
     </SettingsSection>
   )
@@ -754,6 +808,7 @@ export function MaintenanceTab() {
   return (
     <div className="space-y-6">
       <LibraryScanSection />
+      <ComicsScanSection />
       {permissions?.bookCreate && <JoinFormatsSection />}
       {permissions?.bookUpdate && <DrawCoversSection />}
       {permissions?.bookUpdate && <FindDuplicatesSection />}

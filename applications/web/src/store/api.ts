@@ -36,7 +36,11 @@ import { type UpgradeResult } from "@/app/api/v2/books/[bookId]/upgrade-epub/rou
 import { type BackupInfo } from "@/backups"
 import { type LinkRunResult } from "@/bookLinker"
 import { type ChapterAudio } from "@/chapterAudio"
-import { type ComicSeriesDetail, type ComicSeriesEntry } from "@/comics/types"
+import {
+  type ComicScanStatus,
+  type ComicSeriesDetail,
+  type ComicSeriesEntry,
+} from "@/comics/types"
 import { type ApiTokenCreate } from "@/database/apiTokenTypes"
 import { type ApiTokenSummary } from "@/database/apiTokens"
 import {
@@ -2896,6 +2900,12 @@ export const api = createApi({
         "Sidebar",
       ],
     }),
+    getComicScanState: build.query<ComicScanStatus, void>({
+      query: () => ({ url: "/comics/scan" }),
+    }),
+    startComicScan: build.mutation<void, void>({
+      query: () => ({ url: "/comics/scan", method: "POST" }),
+    }),
     listComicSeries: build.query<{ series: ComicSeriesEntry[] }, void>({
       query: () => ({ url: "/comics" }),
     }),
@@ -3288,6 +3298,8 @@ export const {
   useGetTitleCleanupPreviewQuery,
   useArchiveBooksMutation,
   useFindDuplicatesMutation,
+  useGetComicScanStateQuery,
+  useStartComicScanMutation,
   useListComicSeriesQuery,
   useGetComicSeriesQuery,
   useArchiveDuplicatesMutation,
