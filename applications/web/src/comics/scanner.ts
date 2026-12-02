@@ -221,17 +221,46 @@ async function scanFolder(root: string): Promise<ComicScanResult> {
     try {
       const stats = await stat(full)
       const existing = known.get(relativePath)
+      const parts = relativePath.split("/")
+      const parsed = parseComicFilename(
+        filename,
+        parts.length > 1 ? parts[0] : null,
+      )
       if (
         existing &&
         existing.sizeBytes === stats.size &&
         existing.mtimeMs === Math.floor(stats.mtimeMs) &&
         !existing.missing
       ) {
-        result.unchanged++
+        // The archive is not read again, but a change in how names are
+        // grouped still reaches comics that are already known.
+        if (
+          existing.seriesKey !== parsed.seriesKey ||
+          existing.seriesTitle !== parsed.seriesTitle ||
+          existing.volume !== parsed.volume ||
+          existing.issueNumber !== parsed.issueNumber
+        ) {
+          await upsertComic({
+            relativePath,
+            filename,
+            format: comicFormat(filename),
+            title: parsed.title,
+            seriesTitle: parsed.seriesTitle,
+            seriesKey: parsed.seriesKey,
+            volume: parsed.volume,
+            issueNumber: parsed.issueNumber,
+            subtitle: parsed.subtitle,
+            pageCount: existing.pageCount,
+            sizeBytes: stats.size,
+            mtimeMs: Math.floor(stats.mtimeMs),
+            coverPath: existing.coverPath,
+          })
+          result.updated++
+        } else {
+          result.unchanged++
+        }
         continue
       }
-
-      const parsed = parseComicFilename(filename)
       let pageCount: number | null = null
       let coverPath: string | null = existing?.coverPath ?? null
       try {

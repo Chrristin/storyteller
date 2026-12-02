@@ -218,3 +218,42 @@ describe("names with release tags after the number (real files)", () => {
     expect(parseComicFilename("Batman (2016).cbz").issueNumber).toBeNull()
   })
 })
+
+describe("comics inside a subfolder", () => {
+  const files = [
+    "1 - Omega Act Chronological.cbr",
+    "2 - DC KO #1 Chronological.cbr",
+    "3 - DC KO #2 Chronological.cbr",
+    "4 - All Fight Month Chronological.cbr",
+    "5 - DC KO #3 Chronological.cbr",
+    "6 - DC KO #4 Chronological.cbr",
+    "7 - DC KO #5 Chronological.cbr",
+  ]
+
+  it("makes one title named after the folder, in reading order", () => {
+    const parsed = files.map((name) => parseComicFilename(name, "DC KO"))
+    expect(new Set(parsed.map((entry) => entry.seriesKey))).toEqual(
+      new Set(["dc ko"]),
+    )
+    expect(parsed[0]?.seriesTitle).toBe("DC KO")
+    expect(parsed.map((entry) => entry.issueNumber)).toEqual([
+      1, 2, 3, 4, 5, 6, 7,
+    ])
+    expect(parsed.map((entry) => comicLabel(entry))).toEqual([
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+    ])
+  })
+
+  it("falls back to the file name when there is no order number", () => {
+    expect(parseComicFilename("Batman 001.cbz", "Misc")).toMatchObject({
+      seriesTitle: "Batman",
+      issueNumber: 1,
+    })
+  })
+})

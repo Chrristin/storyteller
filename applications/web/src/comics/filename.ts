@@ -81,7 +81,39 @@ const VOLUME_PATTERN =
 
 const ISSUE_PATTERN = /^(?<series>.*?)[\s_-]*#?(?<issue>\d{1,4}(?:\.\d)?)$/
 
-export function parseComicFilename(filename: string): ParsedComicName {
+/** "3 - DC KO #2": the number before the first dash is the reading order. */
+const ORDER_PREFIX = /^\s*(?<order>\d{1,4})\s*-\s*\S/
+
+/**
+ * A comic inside a subfolder belongs to one title named after the folder, in
+ * the order given by the number at the start of its file name.
+ */
+function parseInFolder(
+  filename: string,
+  folder: string,
+): ParsedComicName | null {
+  const seriesTitle = cleanSeries(stripTags(folder))
+  const base = stripTags(stripExtensions(filename))
+  const order = ORDER_PREFIX.exec(base)?.groups?.["order"]
+  if (!seriesTitle || order === undefined) return null
+  return {
+    title: base,
+    seriesTitle,
+    seriesKey: comicSeriesKey(seriesTitle),
+    volume: null,
+    issueNumber: Number.parseInt(order, 10),
+    subtitle: null,
+  }
+}
+
+export function parseComicFilename(
+  filename: string,
+  folder?: string | null,
+): ParsedComicName {
+  if (folder) {
+    const inFolder = parseInFolder(filename, folder)
+    if (inFolder) return inFolder
+  }
   // "Batman 016 (2026)": a year after the number is a tag, not part of the
   // title. A year before it ("Batman (2016) 012") stays, it tells series apart.
   const base = stripTags(stripExtensions(filename)).replace(

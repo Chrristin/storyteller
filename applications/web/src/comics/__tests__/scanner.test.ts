@@ -97,6 +97,21 @@ describe("scanComics", () => {
     expect((await getAllComics()).length).toBe(4)
   })
 
+  it("groups a subfolder into one title, in reading order", async () => {
+    using _ctx = setupTestDb()
+    const dir = await mkdtemp(join(tmpdir(), "comics-folder-"))
+    await makeCbz(join(dir, "DC KO", "2 - DC KO #1 Chronological.cbr"))
+    await makeCbz(join(dir, "DC KO", "1 - Omega Act Chronological.cbr"))
+    await scanComics(dir)
+    const series = await listComicSeries()
+    expect(series.map((entry) => [entry.seriesTitle, entry.count])).toEqual([
+      ["DC KO", 2],
+    ])
+    const comics = await listComicsInSeries("dc ko")
+    expect(comics.map((comic) => comic.issueNumber).sort()).toEqual([1, 2])
+    await rm(dir, { recursive: true, force: true })
+  })
+
   it("does nothing when there is no comics folder", async () => {
     using _ctx = setupTestDb()
     expect(await scanComics(null)).toMatchObject({ found: 0 })
