@@ -20,10 +20,10 @@ describe("comics helpers", () => {
     expect(comicCountLabel(9)).toBe("9 issues")
   })
 
-  it("uses two title columns and three cover columns on a phone", () => {
-    expect(comicTitleColumns(390)).toBe(2)
+  it("uses three title columns and three cover columns on a phone", () => {
+    expect(comicTitleColumns(390)).toBe(3)
     expect(comicIssueColumns(390)).toBe(3)
-    expect(comicTitleColumns(1000)).toBeGreaterThan(2)
+    expect(comicTitleColumns(1000)).toBeGreaterThan(3)
     expect(comicIssueColumns(1000)).toBeGreaterThan(3)
   })
 

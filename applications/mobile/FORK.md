@@ -541,13 +541,15 @@ no minimized state of its own.
 - Build 22: shuffling piles with real covers behind, a flick swaps the book, a tap opens the pile, series of one are hidden.
 - Build 23: Archive (shared backroom) and the library hiding archived books.
 - Build 24: Comics list (cover grid per title, large number on each cover); the server lists comics from a folder and serves them over OPDS.
+- Build 25: Comics row on the home screen, three columns of titles, pull down to refresh the Comics screens.
 
 ## Comics
 
 The server can list comic files (CBZ, CBR) from a folder (`STORYTELLER_COMICS_DIR`,
 see applications/web `src/comics`). The phone only lists them: the home menu shows
-"Comics" when the server has any (`app/(root)/comics.tsx`), one cover per title with
-the number of issues. A title opens a grid of covers (`app/(root)/comic-series/[key].tsx`)
+"Comics" when the server has any (`app/(root)/comics.tsx`), and the home screen has a
+Comics row (`components/ComicsShelf.tsx`). The list is three columns of covers, one per
+title, with the number of issues; pull down to refresh. A title opens a grid of covers (`app/(root)/comic-series/[key].tsx`)
 with the number printed large across each cover's bottom-left corner (V2 for a
 volume, 19 for an issue, `lib/comics.ts` sizes it). There is no reading and no
 download here: Chunky or another reader opens the same files over the server's

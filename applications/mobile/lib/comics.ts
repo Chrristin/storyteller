@@ -36,9 +36,9 @@ export function comicCountLabel(count: number): string {
   return `${count} ${count === 1 ? "issue" : "issues"}`
 }
 
-/** Columns for the list of titles: two on a phone, more on a wider screen. */
+/** Columns for the list of titles: three on a phone, more on a wider screen. */
 export function comicTitleColumns(contentWidth: number): number {
-  return contentWidth < 600 ? 2 : Math.max(2, Math.floor(contentWidth / 180))
+  return contentWidth < 600 ? 3 : Math.max(3, Math.floor(contentWidth / 140))
 }
 
 /** Columns for the covers of one title: three on a phone, more when wide. */
