@@ -230,7 +230,10 @@ async function scanFolder(root: string): Promise<ComicScanResult> {
         existing &&
         existing.sizeBytes === stats.size &&
         existing.mtimeMs === Math.floor(stats.mtimeMs) &&
-        !existing.missing
+        !existing.missing &&
+        // a file that could not be read last time is tried again, so a one-off
+        // stall or a restart does not leave it without a cover for good
+        !(existing.pageCount === null && existing.coverPath === null)
       ) {
         // The archive is not read again, but a change in how names are
         // grouped still reaches comics that are already known.

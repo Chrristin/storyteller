@@ -1,5 +1,5 @@
 import { createWriteStream } from "node:fs"
-import { mkdir, mkdtemp, rm, utimes, writeFile } from "node:fs/promises"
+import { mkdir, mkdtemp, rm, stat, utimes, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 
@@ -13,6 +13,7 @@ import {
   getAllComics,
   listComicSeries,
   listComicsInSeries,
+  upsertComic,
 } from "@/database/comics"
 
 import { comicScanState, scanComics } from "../scanner"
@@ -128,6 +129,38 @@ describe("scanComics", () => {
     expect(result).toMatchObject({ added: 1, failed: 1 })
     const [comic] = await getAllComics()
     expect(comic?.coverPath).toBeNull()
+    await rm(dir, { recursive: true, force: true })
+  })
+
+  it("reads a file again when it could not be read before", async () => {
+    using _ctx = setupTestDb()
+    const dir = await mkdtemp(join(tmpdir(), "comics-retry-"))
+    const file = join(dir, "Absolute Batman 021.cbz")
+    await makeCbz(file)
+    // a row as a stalled first scan leaves it: known, but no pages and no cover
+    const stats = await stat(file)
+    await upsertComic({
+      relativePath: "Absolute Batman 021.cbz",
+      filename: "Absolute Batman 021.cbz",
+      format: "cbz",
+      title: "Absolute Batman 021",
+      seriesTitle: "Absolute Batman",
+      seriesKey: "absolute batman",
+      volume: null,
+      issueNumber: 21,
+      subtitle: null,
+      pageCount: null,
+      sizeBytes: stats.size,
+      mtimeMs: Math.floor(stats.mtimeMs),
+      coverPath: null,
+    })
+    const result = await scanComics(dir)
+    expect(result).toMatchObject({ updated: 1, unchanged: 0, failed: 0 })
+    const [comic] = await getAllComics()
+    expect(comic?.pageCount).toBe(2)
+    expect(comic?.coverPath).toMatch(/\.jpg$/)
+    // once it has a cover, a rescan leaves it alone
+    expect(await scanComics(dir)).toMatchObject({ unchanged: 1, updated: 0 })
     await rm(dir, { recursive: true, force: true })
   })
 
