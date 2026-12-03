@@ -1,8 +1,16 @@
 import { withHasPermission } from "@/auth/auth"
 import { comicScanState, scanComics } from "@/comics/scanner"
 import { COMICS_DIR } from "@/directories"
+import { logger } from "@/logging"
 
 export const dynamic = "force-dynamic"
+
+/** Starts a scan in the background. A failure is logged, never left unhandled. */
+function startScan() {
+  scanComics().catch((err: unknown) => {
+    logger.error({ msg: "Comics scan failed", err })
+  })
+}
 
 /**
  * @summary What the comics scan is doing
@@ -13,7 +21,7 @@ export const dynamic = "force-dynamic"
 export const GET = withHasPermission("bookUpdate")(async (request) => {
   // ?run=1 starts a scan too, so it can be done from the address bar
   if (COMICS_DIR && request.nextUrl.searchParams.get("run") === "1") {
-    void scanComics()
+    startScan()
   }
   return Response.json({ enabled: COMICS_DIR !== null, ...comicScanState })
 })
@@ -30,6 +38,6 @@ export const POST = withHasPermission("bookUpdate")(async () => {
       { status: 400 },
     )
   }
-  void scanComics()
+  startScan()
   return Response.json({ started: true }, { status: 202 })
 })
