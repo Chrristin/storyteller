@@ -1096,14 +1096,6 @@
       "maintenance": {
         "title": "Onderhoud",
         "sections": {
-          "comicsScan": {
-            "title": "Stripverhalen scannen",
-            "description": "Leest de map met stripverhalen opnieuw. Nieuwe, verplaatste en hernoemde strips verschijnen, verwijderde worden verborgen. Ongewijzigde bestanden worden niet opnieuw gelezen. Dit gebeurt ook elke 30 minuten vanzelf.",
-            "scanComics": "Strips scannen",
-            "scanRunning": "Bezig met scannen: {done} van {total}",
-            "notConfigured": "Op deze server is geen map met stripverhalen ingesteld.",
-            "lastResult": "Laatste scan: {found} gevonden, {added} toegevoegd, {updated} gewijzigd, {missing} verdwenen, {failed} mislukt."
-          },
           "scan": {
             "title": "Bibliotheekscan",
             "description": "Leest elk importpad en alle boekmetadata opnieuw in, ook voor ongewijzigde bestanden.",

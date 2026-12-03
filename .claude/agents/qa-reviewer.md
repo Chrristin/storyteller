@@ -38,8 +38,8 @@ you look at it with fresh eyes.
    returns 404.) Check new sidebar, menu and settings entries lead somewhere.
 5. Look for state that is never retried or never cleaned up, shared state across
    separate bundles, and data changes that need a migration or a schema update.
-6. Check that translations exist for every new string in messages/en.json and
-   messages/nl.json.
+6. Check that every new string is in messages/en.json. English only: do not add
+   or check other languages.
 
 ## Report (always this shape, short and plain)
 - PASSED: each "done" item you checked and how.
