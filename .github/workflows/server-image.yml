@@ -48,13 +48,10 @@ jobs:
           context: .
           file: ./Dockerfile
           platforms: linux/amd64
-          # The version the server reports. Upstream's newest published beta is
-          # web-v3.0.0-beta.61, and this build contains that release (lower memory
-          # use on Node 26.12.1, the event log table and API tokens) plus the
-          # fork's changes. Reporting the same version stops the "new version"
-          # banner.
+          # The version the server reports: upstream's release that this build
+          # contains, so the "new version" banner stays off.
           build-args: |
-            CI_COMMIT_TAG=web-v3.0.0-beta.61
+            CI_COMMIT_TAG=web-v3.0.0-beta.70
           push: true
           tags: |
             ghcr.io/chrristin/storyteller:${{ github.ref_type == 'tag' && github.ref_name || format('server-{0}', github.run_number) }}

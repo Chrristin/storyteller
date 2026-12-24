@@ -147,8 +147,13 @@ describe("title clean-up", () => {
 
   it("keeps the log row when only the asset folder move fails", async () => {
     using ctx = setupTestDb()
-    const { eye } = await seed(ctx, false)
+    const { eye } = await seed(ctx)
+    const assets = await import("@/assets/fs")
+    const spy = vi
+      .spyOn(assets, "renameBookAssets")
+      .mockRejectedValueOnce(new Error("move failed"))
     const result = await applyTitleCleanup([eye])
+    spy.mockRestore()
     expect(result.applied).toBe(1)
     expect(result.errors[0]?.message).toContain("Title saved")
     expect(titleOf(ctx, eye)).toBe("Eye of the World")
