@@ -1,61 +1,43 @@
-name: Server image
+name: Web tests
 
-# Builds the Storyteller server from this fork as a Docker image and publishes
-# it to your GitHub container registry: ghcr.io/chrristin/storyteller
-#
-# It does NOT run on ordinary pushes. It starts only when a tag beginning with
-# "server-" is pushed, or when a branch named "server-image" is created or
-# pushed. Nothing is deployed anywhere: your server keeps running its current
-# image until you change it yourself.
+# Throwaway: compares the merged branch with both of its parents on Linux.
 on:
   push:
-    tags: ["server-*"]
-    branches: ["server-image"]
+    branches: ["ci/web-tests"]
 
 permissions:
   contents: read
-  packages: write
 
 jobs:
-  image:
+  test:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: merged
+            ref: 59e5c21852af000b8e43f7db4b1fea3d7f258362
+          - name: before
+            ref: claude/admiring-fermat-g4o3nd
+          - name: upstream
+            ref: 42843160c1381c45639b55a15b5e55a2c01c62df
+    name: ${{ matrix.name }}
     steps:
       - uses: actions/checkout@v4
-
-      # The server needs a prebuilt native library (libraries/align/prebuilds),
-      # which this repo keeps in Git LFS. Checkout leaves LFS files as stubs, so
-      # fetch only that library. Without it the Docker build tries to compile it
-      # from sources that are not in the image yet and fails.
-      - name: Fetch the prebuilt native library
-        run: |
-          git lfs install --local
-          git lfs pull --include="libraries/align/prebuilds/linux-x64/**"
-          ls -la libraries/align/prebuilds/linux-x64
-          test -s libraries/align/prebuilds/linux-x64/*.node
-
-      - uses: docker/setup-buildx-action@v3
-
-      - uses: docker/login-action@v3
         with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-
-      # linux/amd64 only. If your NAS is ARM, say so and this gets linux/arm64.
-      - uses: docker/build-push-action@v6
+          ref: ${{ matrix.ref }}
+      - uses: actions/setup-node@v4
         with:
-          context: .
-          file: ./Dockerfile
-          platforms: linux/amd64
-          # The version the server reports. Upstream's newest published beta is
-          # web-v3.0.0-beta.61, and this build contains that release (lower memory
-          # use on Node 26.12.1, the event log table and API tokens) plus the
-          # fork's changes. Reporting the same version stops the "new version"
-          # banner.
-          build-args: |
-            CI_COMMIT_TAG=web-v3.0.0-beta.61
-          push: true
-          tags: |
-            ghcr.io/chrristin/storyteller:${{ github.ref_type == 'tag' && github.ref_name || format('server-{0}', github.run_number) }}
-            ghcr.io/chrristin/storyteller:fork-latest
+          node-version: 24
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: corepack enable && yarn install
+        env:
+          HUSKY: "0"
+      - run: npx vitest run --reporter=default --reporter=json --outputFile.json=$GITHUB_WORKSPACE/results.json
+        working-directory: applications/web
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: results-${{ matrix.name }}
+          path: results.json
