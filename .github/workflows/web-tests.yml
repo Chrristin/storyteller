@@ -1,0 +1,43 @@
+name: Web tests
+
+# Throwaway: compares the merged branch with both of its parents on Linux.
+on:
+  push:
+    branches: ["ci/web-tests"]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: merged
+            ref: 59e5c21852af000b8e43f7db4b1fea3d7f258362
+          - name: before
+            ref: claude/admiring-fermat-g4o3nd
+          - name: upstream
+            ref: 42843160c1381c45639b55a15b5e55a2c01c62df
+    name: ${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.ref }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: corepack enable && yarn install
+        env:
+          HUSKY: "0"
+      - run: npx vitest run --reporter=default --reporter=json --outputFile.json=$GITHUB_WORKSPACE/results.json
+        working-directory: applications/web
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: results-${{ matrix.name }}
+          path: results.json
