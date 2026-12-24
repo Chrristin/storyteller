@@ -32,7 +32,7 @@ export interface BookDefinition {
   metadata?: { title?: string; language?: string }
 }
 export interface OpenOptions {
-  book: BookDefinition
+  book: BookDefinition | string
   href?: string
   width?: number
   height?: number
@@ -108,6 +108,16 @@ interface ReaderHarness {
     width?: number
   }): Promise<void>
   turnPage(direction?: "next" | "prev"): Promise<unknown>
+  // A touch that lifts before any scroll, optionally followed by momentum.
+  flick(
+    direction: number,
+    options?: {
+      delay?: number
+      travel?: number
+      scroll?: boolean
+      touch?: boolean
+    },
+  ): Promise<void>
   snapshot(): ReaderSnapshot
 }
 declare global {

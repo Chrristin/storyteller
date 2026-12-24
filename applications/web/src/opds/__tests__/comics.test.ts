@@ -2,8 +2,8 @@ import assert from "node:assert"
 
 import { describe, it } from "vitest"
 
-import { type Feed, toAtomXml } from "@storyteller-platform/opds"
-import { parseFeed } from "@storyteller-platform/opds/validate"
+import { type Feed, toAtomXml } from "@storyteller/opds"
+import { parseFeed } from "@storyteller/opds/validate"
 
 import { setupTestDb } from "@/__tests__/harness/testDb"
 import { upsertComic } from "@/database/comics"

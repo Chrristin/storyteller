@@ -5,8 +5,9 @@ import { cwd } from "node:process"
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest"
 
-import { Epub, MemoryAdapter } from "@storyteller-platform/epub"
+import { Epub, MemoryAdapter } from "@storyteller/epub"
 
+import { setupTestDb } from "@/__tests__/harness/testDb"
 import { type BookWithRelations } from "@/database/books.ts"
 import { locatorFromReferences } from "@/progress/locators/fromReferences.ts"
 import { locatorToCharacterCount } from "@/progress/locators/toChar.ts"
@@ -45,6 +46,8 @@ let books!: {
   extraIds: BookWithRelations
 }
 
+const testDb = setupTestDb()
+
 beforeAll(async () => {
   dir = await mkdtemp(join(tmpdir(), "storyteller-progress-locators-"))
 
@@ -71,6 +74,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await rm(dir, { recursive: true, force: true })
+  testDb[Symbol.dispose]()
 })
 
 describe("locatorToProgressionDocument", () => {

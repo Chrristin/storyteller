@@ -1,6 +1,6 @@
 {
-  "name": "@storyteller-platform/docs",
-  "version": "2.10.7",
+  "name": "@storyteller/docs",
+  "version": "2.13.0",
   "private": true,
   "scripts": {
     "docusaurus": "docusaurus",
@@ -34,7 +34,7 @@
     "@mdx-js/react": "^3.1.0",
     "@readium/shared": "catalog:",
     "@slorber/remark-comment": "^1.0.0",
-    "@storyteller-platform/opds": "workspace:*",
+    "@storyteller/opds": "workspace:*",
     "@urql/core": "^6.0.1",
     "@urql/exchange-retry": "^2.0.0",
     "clsx": "^1.2.1",

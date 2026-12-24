@@ -97,6 +97,7 @@ export const defaultPreferences: Preferences = {
     enabled: true,
   },
   logLevel: "info",
+  downloadNotifications: null,
 }
 
 export type ColorTheme = {
@@ -175,4 +176,5 @@ export interface Preferences {
   automaticRewind: AutomaticRewindPreferences
   logLevel: "debug" | "info" | "error"
   floatingToolbar: boolean
+  downloadNotifications: boolean | null
 }

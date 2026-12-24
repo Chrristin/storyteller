@@ -26,7 +26,7 @@ import {
 
 import * as f from "./fixtures"
 
-vi.mock("@/writeToFiles/fileWriteDistributor", () => ({
+vi.mock("@/writeToFiles/queue", () => ({
   queueWritesToFiles: async () => {},
 }))
 

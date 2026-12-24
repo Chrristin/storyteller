@@ -1,14 +1,11 @@
+import { randomUUID } from "node:crypto"
 import { mkdir, open, readdir, rm, writeFile } from "node:fs/promises"
 import { basename, dirname, extname, join } from "node:path"
 
-import { Audiobook } from "@storyteller-platform/audiobook"
-import {
-  Epub,
-  type EpubReader,
-  MemoryAdapter,
-} from "@storyteller-platform/epub"
-import { scratchPath } from "@storyteller-platform/fs"
-import { MediaType } from "@storyteller-platform/media-types"
+import { Audiobook } from "@storyteller/audiobooks"
+import { Epub, type EpubReader, MemoryAdapter } from "@storyteller/epub"
+import { scratchPath } from "@storyteller/fs"
+import { MediaType } from "@storyteller/media-types"
 
 import { getAudiobookTracks } from "@/assets/audiobooks.ts"
 import { type Book, touchBook } from "@/database/books"
@@ -106,7 +103,11 @@ async function readAudioCoverFromReadaloudAudio(
   if (!firstAudioItem) return null
 
   const audio = await epub.readItemContents(firstAudioItem.id)
-  const tmpAudioPath = scratchPath("storyteller", firstAudioItem.href)
+  const extension = extname(firstAudioItem.href)
+  const tmpAudioPath = scratchPath(
+    "storyteller",
+    `${randomUUID()}${/^\.[a-z0-9]+$/i.test(extension) ? extension : ""}`,
+  )
 
   try {
     await mkdir(dirname(tmpAudioPath), { recursive: true })

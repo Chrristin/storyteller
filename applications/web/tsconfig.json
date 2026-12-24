@@ -78,19 +78,31 @@
       "path": "../../libraries/fs"
     },
     {
-      "path": "../../libraries/audiobook"
+      "path": "../../libraries/audiobooks"
     },
     {
       "path": "../../libraries/ghost-story"
     },
     {
+      "path": "../../libraries/intl"
+    },
+    {
       "path": "../../libraries/align"
+    },
+    {
+      "path": "../../libraries/alignment-reports"
+    },
+    {
+      "path": "../../libraries/alignment-reviewer"
     },
     {
       "path": "../../libraries/opds"
     },
     {
       "path": "../../libraries/media-types"
+    },
+    {
+      "path": "../../libraries/web-ui"
     }
   ]
 }

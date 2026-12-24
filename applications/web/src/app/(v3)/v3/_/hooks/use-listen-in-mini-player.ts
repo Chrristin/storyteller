@@ -3,7 +3,7 @@
 import { useCallback } from "react"
 import { toast } from "sonner"
 
-import { useTranslation } from "@v3/_/hooks/use-translation"
+import { useTranslation } from "@storyteller/intl"
 
 import type { BookWithRelations } from "@/database/books"
 import { readerPlayer } from "@/services/AudioPlayerService"

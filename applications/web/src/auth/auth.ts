@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto"
 
-import { Auth, createActionURL, raw, skipCSRFCheck } from "@auth/core"
 import { hash, verify as verifyPassword } from "argon2"
 import { type Insertable } from "kysely"
 import NextAuth, {
+  CredentialsSignin,
   type DefaultSession,
   type NextAuthConfig,
   type Session,
@@ -15,7 +15,7 @@ import type {
 } from "next-auth/providers"
 import Credentials from "next-auth/providers/credentials"
 import type { ReadonlyHeaders } from "next/dist/server/web/spec-extension/adapters/headers"
-import { cookies, headers, headers as nextHeaders } from "next/headers"
+import { cookies, headers } from "next/headers"
 import { notFound, redirect } from "next/navigation"
 import { type NextRequest, NextResponse } from "next/server"
 
@@ -35,7 +35,6 @@ import {
   type UserPermissionSet,
   type UserWithPermissions,
   acceptInvite,
-  getCurrentUserSession,
   getInvite,
   getUserByUsernameOrEmail,
   updateUserByEmail,
@@ -118,7 +117,15 @@ export async function createConfig(
       // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
       .map((p) => [customProviderId(p.name), p.groupPermissions!]),
   )
-  const adapter = KyselyAdapter(db, providerGroupPermissions)
+  const adapter = KyselyAdapter(
+    db,
+    providerGroupPermissions,
+    allowedRegistrationProviders,
+  )
+  const inviteKey = request?.nextUrl.pathname.includes("/auth/callback")
+    ? (await cookies()).get("st_invite")?.value
+    : undefined
+  const invite = inviteKey ? await getInvite(inviteKey) : undefined
 
   const additionalProviders = settings.authProviders.map((provider) => {
     if (provider.kind === "built-in") {
@@ -223,16 +230,36 @@ export async function createConfig(
             userId: user.id!,
             expires: sessionExpiry,
           })
+          return true
         }
-        // Block new user registration from providers that don't allow it
-        if (account?.provider) {
-          const isNewUser = !user.id
-          if (
-            isNewUser &&
-            !allowedRegistrationProviders.has(account.provider)
-          ) {
-            return false
+
+        if (account) {
+          if (invite) {
+            if (user.email?.toLowerCase() !== invite.email.toLowerCase()) {
+              return false
+            }
+          } else {
+            const sessionToken = request?.cookies.get("st_token")?.value
+            const signedIn = sessionToken
+              ? await adapter.getSessionAndUser?.(sessionToken)
+              : null
+            const existingUser =
+              (await adapter.getUserByAccount?.({
+                provider: account.provider,
+                providerAccountId: account.providerAccountId,
+              })) ??
+              (user.email ? await adapter.getUserByEmail?.(user.email) : null)
+            const isNewUser =
+              !existingUser &&
+              !(signedIn && signedIn.session.expires.valueOf() > Date.now())
+            if (
+              isNewUser &&
+              !allowedRegistrationProviders.has(account.provider)
+            ) {
+              return false
+            }
           }
+
           // Check group membership if group permissions are configured
           const groupPerms = providerGroupPermissions.get(account.provider)
           if (groupPerms) {
@@ -251,7 +278,18 @@ export async function createConfig(
               return "/auth/denied"
             }
           }
+
+          if (invite) {
+            await acceptInvite(invite.email, invite.inviteKey)
+            await updateUserByEmail(invite.email, {
+              username: invite.email,
+              name: "",
+            })
+            const cookieJar = await cookies()
+            cookieJar.delete("st_invite")
+          }
         }
+
         return true
       },
     },
@@ -259,21 +297,9 @@ export async function createConfig(
     trustHost: true,
   }
 
-  if (!request?.nextUrl.pathname.includes("/auth/callback")) {
+  if (!invite) {
     return config
   }
-
-  const cookieJar = await cookies()
-  const inviteKeyCookie = cookieJar.get("st_invite")
-
-  if (!inviteKeyCookie) return config
-
-  const invite = await getInvite(inviteKeyCookie.value)
-  if (!invite) return config
-
-  await acceptInvite(invite.email, invite.inviteKey)
-
-  await updateUserByEmail(invite.email, { username: invite.email, name: "" })
 
   return {
     ...config,
@@ -295,32 +321,12 @@ export async function createUserToken(
   usernameOrEmail: string,
   password: string,
 ) {
-  const config = await createConfig(undefined)
-  const headers = new Headers(await nextHeaders())
-  const signInURL = createActionURL(
-    "callback",
-    // @ts-expect-error `x-forwarded-proto` is not nullable, next.js sets it by default
-    headers.get("x-forwarded-proto"),
-    headers,
-    process.env,
-    config,
-  )
-  const url = `${signInURL.toString()}/credentials`
-  headers.set("Content-Type", "application/x-www-form-urlencoded")
-  const params = new URLSearchParams({
-    usernameOrEmail,
-    password,
-    callbackUrl: "/",
-  })
-  const req = new Request(url, { method: "POST", headers, body: params })
-  await Auth(req, { ...config, raw, skipCSRFCheck })
-  const session = await getCurrentUserSession(usernameOrEmail)
-
-  return {
-    access_token: session.sessionToken,
-    expires_in: session.expires.valueOf() * 1000 - Date.now(),
-    token_type: "bearer",
+  const user = await authenticateUser(usernameOrEmail, password)
+  if (!user) {
+    throw new CredentialsSignin()
   }
+
+  return createSessionTokenForUserId(user.id)
 }
 
 export async function createSessionTokenForUserId(

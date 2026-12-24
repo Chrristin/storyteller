@@ -3,9 +3,10 @@
 import { type ComponentProps, type ReactNode, useState } from "react"
 import { toast } from "sonner"
 
-import { Button } from "@v3/_/components/ui/button"
-import { ConfirmDialog } from "@v3/_/components/ui/confirm-dialog"
-import { Spinner } from "@v3/_/components/ui/spinner"
+import { Button } from "@storyteller/web-ui/button"
+import { ConfirmDialog } from "@storyteller/web-ui/confirm-dialog"
+import { Spinner } from "@storyteller/web-ui/spinner"
+
 import { apiErrorMessage } from "@v3/_/lib/api-error"
 
 /**

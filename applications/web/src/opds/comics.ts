@@ -13,7 +13,7 @@ import {
   FeedMetadata,
   OPDSPublication,
   THUMBNAIL_REL,
-} from "@storyteller-platform/opds"
+} from "@storyteller/opds"
 
 import { compareComics } from "@/comics/filename"
 import {

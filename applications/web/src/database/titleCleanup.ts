@@ -207,8 +207,7 @@ function describe(error: unknown) {
 /** The same follow-up the book edit form queues after a save. */
 async function queueFileWrite(bookUuid: UUID) {
   try {
-    const { queueWritesToFiles } =
-      await import("@/writeToFiles/fileWriteDistributor")
+    const { queueWritesToFiles } = await import("@/writeToFiles/queue")
     void queueWritesToFiles(bookUuid).catch((error: unknown) => {
       logger.error({
         msg: "Title clean-up: file write failed",

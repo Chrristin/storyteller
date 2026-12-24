@@ -6,7 +6,7 @@
   "sortImports": {
     "customGroups": [
       {
-        "elementNamePattern": ["@storyteller-platform/**"],
+        "elementNamePattern": ["@storyteller/**"],
         "groupName": "storyteller"
       },
       {
@@ -51,7 +51,7 @@
     "/applications/web/work-dist",
     "/applications/web/file-write-dist",
     "/applications/web/whisper-builds",
-    "libraries/ghost-story/openapi.json",
+    "applications/estie/openapi.json",
     "libraries/epub/index.js",
     "libraries/epub/index.cjs",
     "libraries/epub/index.d.ts",
@@ -64,11 +64,12 @@
     "/libraries/fs/index.js",
     "/libraries/fs/index.cjs",
     "/libraries/fs/index.d.ts",
+    "/libraries/intl/messages/*.d.json.ts",
     "/libraries/path/index.js",
     "/libraries/path/index.cjs",
     "/libraries/path/index.d.ts",
-    "/libraries/audiobook/dist/",
-    "/libraries/audiobook/README.md",
+    "/libraries/audiobooks/dist/",
+    "/libraries/audiobooks/README.md",
     "/libraries/nodekit/README.md",
     "/libraries/opds/README.md",
     "flake.*",
@@ -88,7 +89,7 @@
     "/libraries/StorytellerKit/Sources/Kit/Resources/WebResources/foliate-js/vendor/zip.js",
     "libraries/StorytellerKit/Tests/Browser/test-results/",
     "libraries/StorytellerKit/Tests/Browser/playwright-report/",
-    "/libraries/align/bundle/",
+    "/applications/estie/bundle/",
     "tools/crengine-oracle/fixtures",
     "libraries/crengine-xpointer/src/__test__/oracle"
   ]

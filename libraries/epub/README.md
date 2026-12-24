@@ -1,4 +1,4 @@
-# @storyteller-platform/epub
+# @storyteller/epub
 
 A Node.js/browser library for inspecting, modifying, and creating EPUB 3
 publications.
@@ -26,19 +26,19 @@ publications.
 npm:
 
 ```sh
-npm install @storyteller-platform/epub
+npm install @storyteller/epub
 ```
 
 yarn:
 
 ```sh
-yarn add @storyteller-platform/epub
+yarn add @storyteller/epub
 ```
 
 deno:
 
 ```sh
-deno install npm:@storyteller-platform/epub
+deno install npm:@storyteller/epub
 ```
 
 ## About
@@ -75,9 +75,9 @@ readers will encounter the manifest items by simply turning pages one at a time.
 
 ### What this library does
 
-`@storyteller-platform/epub` provides an API to interact with the metadata,
-manifest, and spine of the EPUB publication. There are higher level APIs that
-mostly abstract away the implementation details of the EPUB specification, like
+`@storyteller/epub` provides an API to interact with the metadata, manifest, and
+spine of the EPUB publication. There are higher level APIs that mostly abstract
+away the implementation details of the EPUB specification, like
 `epub.setTitle(title: string)` and `epub.getCreators()`, as well as lower level
 APIs like `epub.writeItemContents(path: string, contents: Uint8Array)` and
 `epub.addMetadata(entry: MetadataEntry)`, which require some understanding of
@@ -97,7 +97,7 @@ scratch.
 ### Reading from a file
 
 ```ts
-import { Epub } from "@storyteller-platform/epub"
+import { Epub } from "@storyteller/epub"
 
 using epub = await Epub.from("path/to/book.epub")
 // equivalent to
@@ -111,7 +111,7 @@ Overlays/audio contents), you can instead lazily read the contents of the EPUB
 file into memory.
 
 ```ts
-import { Epub, MemoryAdapter } from "@storyteller-platform/epub"
+import { Epub, MemoryAdapter } from "@storyteller/epub"
 
 using epub = await Epub.using(MemoryAdapter).from("path/to/book.epub")
 console.log(await epub.getTitle())
@@ -130,7 +130,7 @@ incrementally after creation.
 ```ts
 import { randomUUID } from "node:crypto"
 
-import { Epub } from "@storyteller-platform/epub"
+import { Epub } from "@storyteller/epub"
 
 // Implicitly uses the TmpFsAdapter
 const epub = await Epub.create("/path/to/book.epub", {
@@ -146,7 +146,7 @@ const epub = await Epub.create("/path/to/book.epub", {
 ### Adding a chapter
 
 ```tsx
-import { Epub, type ManifestItem, x } from "@storyteller-platform/epub"
+import { Epub, type ManifestItem, x } from "@storyteller/epub"
 
 const epub = await Epub.from("path/to/book.epub")
 
@@ -179,7 +179,7 @@ const xmlContents = await epub.createXhtmlDocument([
 ])
 
 // Or, using JSX
-/** @jsxImportSource @storyteller-platform/epub */
+/** @jsxImportSource @storyteller/epub */
 const xmlContents = await epub.createXhtmlDocument([
   <h1>Chapter 1</h1>,
   <p>At first, there were s'mores.</p>,
@@ -199,7 +199,7 @@ await epub.addSpineItem(manifestItem.id)
 ### Writing to disk
 
 ```ts
-import { Epub } from "@storyteller-platform/epub"
+import { Epub } from "@storyteller/epub"
 
 const epub = await Epub.from("path/to/book.epub")
 await epub.setTitle("S'mores for Everyone")
@@ -218,7 +218,7 @@ However, it does support upgrading an EPUB 2 file to EPUB 3, after which you can
 use the library like normal.
 
 ```ts
-import { Epub } from "@storyteller-platform/epub"
+import { Epub } from "@storyteller/epub"
 
 using epub = await Epub.upgrade("path/to/epub2.epub", {
   // optional. if omitted the Epub
@@ -241,11 +241,7 @@ files.
 ```tsx
 import { useState, useEffect } from "react"
 
-import {
-  Epub,
-  type EpubReader,
-  MemoryAdapter,
-} from "@storyteller-platform/epub"
+import { Epub, type EpubReader, MemoryAdapter } from "@storyteller/epub"
 
 export function BookCover(file: File) {
   const [cover, setCover] = useState<string | null>(null)
@@ -306,12 +302,7 @@ The entire EPUB contents will be read into memory.
 Example usage:
 
 ```ts
-import {
-  Epub,
-  getBody,
-  findByName,
-  textContent,
-} from "@storyteller-platform/epub";
+import { Epub, getBody, findByName, textContent } from "@storyteller/epub";
 
 using epub = await Epub.from("./path/to/book.epub");
 const title = await epub.getTitle();
@@ -10112,3 +10103,1647 @@ Returns the node document. Returns null for documents.
 
 `CharacterData.ownerDocument`
 
+#### parentElement
+
+> `readonly` **parentElement**: [`Element`](#element-1) \| `null`
+
+Defined in: node_modules/@xmldom/xmldom/index.d.ts:444
+
+Returns the parent `Node` if it is of type `Element`, otherwise `null`.
+
+[MDN Reference](https://developer.mozilla.org/docs/Web/API/Node/parentElement)
+
+##### Inherited from
+
+`CharacterData.parentElement`
+
+#### parentNode
+
+> `readonly` **parentNode**: [`Node`](#node-1) \| `null`
+
+Defined in: node_modules/@xmldom/xmldom/index.d.ts:438
+
+Returns the parent.
+
+[MDN Reference](https://developer.mozilla.org/docs/Web/API/Node/parentNode)
+
+##### Inherited from
+
+`CharacterData.parentNode`
+
+#### prefix
+
+> **prefix**: `string` \| `null`
+
+Defined in: node_modules/@xmldom/xmldom/index.d.ts:448
+
+The prefix of the namespace for this node.
+
+##### Inherited from
+
+`CharacterData.prefix`
+
+#### previousSibling
+
+> `readonly` **previousSibling**: [`Node`](#node-1) \| `null`
+
+Defined in: node_modules/@xmldom/xmldom/index.d.ts:454
+
+Returns the previous sibling.
+
+[MDN Reference](https://developer.mozilla.org/docs/Web/API/Node/previousSibling)
+
+##### Inherited from
+
+`CharacterData.previousSibling`
+
+#### PROCESSING_INSTRUCTION_NODE
+
+> `readonly` **PROCESSING_INSTRUCTION_NODE**: `7`
+
+Defined in: node_modules/@xmldom/xmldom/index.d.ts:600
+
+node is a ProcessingInstruction node.
+
+##### Inherited from
+
+`CharacterData.PROCESSING_INSTRUCTION_NODE`
+
+#### TEXT_NODE
+
+> `readonly` **TEXT_NODE**: `3`
+
+Defined in: node_modules/@xmldom/xmldom/index.d.ts:594
+
+node is a Text node.
+
+##### Inherited from
+
+`CharacterData.TEXT_NODE`
+
+#### textContent
+
+> **textContent**: `string` \| `null`
+
+Defined in: node_modules/@xmldom/xmldom/index.d.ts:468
+
+The text content of this node and its descendants.
+
+For [Element](#element-1) and DocumentFragment nodes, returns the concatenation of the
+`nodeValue` of every descendant text node, excluding processing instruction and comment
+nodes. For all other node types, returns `nodeValue`.
+
+Setting `textContent` on an element or document fragment replaces all child nodes with a
+single text node; on other nodes it sets `data`, `value`, and `nodeValue` directly.
+[MDN Reference](https://developer.mozilla.org/docs/Web/API/Node/textContent)
+
+##### See
+
+[https://dom.spec.whatwg.org/#dom-node-textcontent](https://dom.spec.whatwg.org/#dom-node-textcontent)
+
+##### Inherited from
+
+`CharacterData.textContent`
+
+### Methods
+
+#### appendChild()
+
+> **appendChild**(`node`): [`Node`](#node-1)
+
+Defined in: node_modules/@xmldom/xmldom/index.d.ts:482
+
+[MDN Reference](https://developer.mozilla.org/docs/Web/API/Node/appendChild)
+
+##### Parameters
+
+| Parameter | Type              |
+| --------- | ----------------- |
+| `node`    | [`Node`](#node-1) |
+
+##### Returns
+
+[`Node`](#node-1)
+
+##### Inherited from
+
+`CharacterData.appendChild`
+
+#### appendData()
+
+> **appendData**(`data`): `void`
+
+Defined in: node_modules/@xmldom/xmldom/index.d.ts:1024
+
+[MDN Reference](https://developer.mozilla.org/docs/Web/API/CharacterData/appendData)
+
+##### Parameters
+
+| Parameter | Type     |
+| --------- | -------- |
+| `data`    | `string` |
+
+##### Returns
+
+`void`
+
+##### Inherited from
+
+`CharacterData.appendData`
+
+#### cloneNode()
+
+> **cloneNode**(`deep?`): [`Node`](#node-1)
+
+Defined in: node_modules/@xmldom/xmldom/index.d.ts:533
+
+Returns a copy of node. If deep is true, the copy also includes the node's descendants.
+
+##### Parameters
+
+| Parameter | Type      |
+| --------- | --------- |
+| `deep?`   | `boolean` |
+
+##### Returns
+
+[`Node`](#node-1)
+
+##### Throws
+
+May throw a DOMException if operations within [Element#setAttributeNode](#setattributenode) or
+[Node#appendChild](#appendchild-8) (which are potentially invoked in this method) do not meet their
+specific constraints.
+
+[MDN Reference](https://developer.mozilla.org/docs/Web/API/Node/cloneNode)
+
+##### Inherited from
+
+`CharacterData.cloneNode`
+
+#### compareDocumentPosition()
+
+> **compareDocumentPosition**(`other`): `number`
+
+Defined in: node_modules/@xmldom/xmldom/index.d.ts:540
+
+Returns a bitmask indicating the position of other relative to node.
+
+[MDN Reference](https://developer.mozilla.org/docs/Web/API/Node/compareDocumentPosition)
+
+##### Parameters
+
+| Parameter | Type              |
+| --------- | ----------------- |
+| `other`   | [`Node`](#node-1) |
+
+##### Returns
+
+`number`
+
+##### Inherited from
+
+`CharacterData.compareDocumentPosition`
+
+#### contains()
+
+> **contains**(`other`): `boolean`
+
+Defined in: node_modules/@xmldom/xmldom/index.d.ts:489
+
+Checks whether `other` is an inclusive descendant of this node.
+
+[MDN Reference](https://developer.mozilla.org/en-US/docs/Web/API/Node/contains)
+
+##### Parameters
+
+| Parameter | Type                                       |
+| --------- | ------------------------------------------ |
+| `other`   | [`Node`](#node-1) \| `null` \| `undefined` |
+
+##### Returns
+
+`boolean`
+
+##### Inherited from
+
+`CharacterData.contains`
+
+#### deleteData()
+
+> **deleteData**(`offset`, `count`): `void`
+
+Defined in: node_modules/@xmldom/xmldom/index.d.ts:1026
+
+[MDN Reference](https://developer.mozilla.org/docs/Web/API/CharacterData/deleteData)
+
+##### Parameters
+
+| Parameter | Type     |
+| --------- | -------- |
+| `offset`  | `number` |
+| `count`   | `number` |
+
+##### Returns
+
+`void`
+
+##### Inherited from
+
+`CharacterData.deleteData`
+
+#### getRootNode()
+
+> **getRootNode**(`options`): [`Node`](#node-1)
+
+Defined in: node_modules/@xmldom/xmldom/index.d.ts:502
+
+Searches for the root node of this node.
+
+**This behavior is slightly different from the one in the specs**:
+
+- ignores `options.composed`, since `ShadowRoot`s are unsupported, therefore always
+  returning root.
+
+[MDN Reference](https://developer.mozilla.org/en-US/docs/Web/API/Node/getRootNode)
+
+##### Parameters
+
+| Parameter | Type                 |
+| --------- | -------------------- |
+| `options` | `GetRootNodeOptions` |
+
+##### Returns
+
+[`Node`](#node-1)
+
+##### See
+
+- https://dom.spec.whatwg.org/#dom-node-getrootnode
+- https://dom.spec.whatwg.org/#concept-shadow-including-root
+
+##### Inherited from
+
+`CharacterData.getRootNode`
+
+#### hasChildNodes()
+
+> **hasChildNodes**(): `boolean`
+
+Defined in: node_modules/@xmldom/xmldom/index.d.ts:547
+
+Returns whether node has children.
+
+[MDN Reference](https://developer.mozilla.org/docs/Web/API/Node/hasChildNodes)
+
+##### Returns
+
+`boolean`
+
+##### Inherited from
+
+`CharacterData.hasChildNodes`
+
+#### insertBefore()
+
+> **insertBefore**(`node`, `child`): [`Node`](#node-1)
+
+Defined in: node_modules/@xmldom/xmldom/index.d.ts:550
+
+[MDN Reference](https://developer.mozilla.org/docs/Web/API/Node/insertBefore)
+
+##### Parameters
+
+| Parameter | Type                        |
+| --------- | --------------------------- |
+| `node`    | [`Node`](#node-1)           |
+| `child`   | [`Node`](#node-1) \| `null` |
+
+##### Returns
+
+[`Node`](#node-1)
+
+##### Inherited from
+
+`CharacterData.insertBefore`
+
+#### insertData()
+
+> **insertData**(`offset`, `data`): `void`
+
+Defined in: node_modules/@xmldom/xmldom/index.d.ts:1028
+
+[MDN Reference](https://developer.mozilla.org/docs/Web/API/CharacterData/insertData)
+
+##### Parameters
+
+| Parameter | Type     |
+| --------- | -------- |
+| `offset`  | `number` |
+| `data`    | `string` |
+
+##### Returns
+
+`void`
+
+##### Inherited from
+
+`CharacterData.insertData`
+
+#### isDefaultNamespace()
+
+> **isDefaultNamespace**(`namespace`): `boolean`
+
+Defined in: node_modules/@xmldom/xmldom/index.d.ts:553
+
+[MDN Reference](https://developer.mozilla.org/docs/Web/API/Node/isDefaultNamespace)
+
+##### Parameters
+
+| Parameter   | Type               |
+| ----------- | ------------------ |
+| `namespace` | `string` \| `null` |
+
+##### Returns
+
+`boolean`
+
+##### Inherited from
+
+`CharacterData.isDefaultNamespace`
+
+#### isEqualNode()
+
+> **isEqualNode**(`other`): `boolean`
+
+Defined in: node_modules/@xmldom/xmldom/index.d.ts:514
+
+Checks whether the given node is equal to this node.
+
+Two nodes are equal when they have the same type, defining characteristics (for the type),
+and the same `childNodes`. The comparison is iterative to avoid stack overflows on deeply
+nested trees. `Attribute` nodes of each `Element` pair are also compared iteratively.
+
+##### Parameters
+
+| Parameter | Type              |
+| --------- | ----------------- |
+| `other`   | [`Node`](#node-1) |
+
+##### Returns
+
+`boolean`
+
+##### See
+
+- [https://dom.spec.whatwg.org/#concept-node-equals](https://dom.spec.whatwg.org/#concept-node-equals)
+- [https://developer.mozilla.org/en-US/docs/Web/API/Node/isEqualNode](https://developer.mozilla.org/en-US/docs/Web/API/Node/isEqualNode)
+
+##### Inherited from
+
+`CharacterData.isEqualNode`
+
+#### isSameNode()
+
+> **isSameNode**(`other`): `boolean`
+
+Defined in: node_modules/@xmldom/xmldom/index.d.ts:521
+
+Checks whether the given node is this node.
+
+[MDN Reference](https://developer.mozilla.org/en-US/docs/Web/API/Node/isSameNode)
+
+##### Parameters
+
+| Parameter | Type              |
+| --------- | ----------------- |
+| `other`   | [`Node`](#node-1) |
+
+##### Returns
+
+`boolean`
+
+##### Inherited from
+
+`CharacterData.isSameNode`
+
+#### ~~isSupported()~~
+
+> **isSupported**(`feature`, `version`): `true`
+
+Defined in: node_modules/@xmldom/xmldom/index.d.ts:568
+
+Checks whether the DOM implementation implements a specific feature and its version.
+
+##### Parameters
+
+| Parameter | Type     | Description                                                                                                                          |
+| --------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `feature` | `string` | The package name of the feature to test. This is the same name that can be passed to the method `hasFeature` on `DOMImplementation`. |
+| `version` | `string` | This is the version number of the package name to test.                                                                              |
+
+##### Returns
+
+`true`
+
+##### Deprecated
+
+Since `DOMImplementation.hasFeature` is deprecated and always returns true.
+
+##### Since
+
+Introduced in DOM Level 2
+
+##### See
+
+DOMImplementation.hasFeature
+
+##### Inherited from
+
+`CharacterData.isSupported`
+
+#### lookupNamespaceURI()
+
+> **lookupNamespaceURI**(`prefix`): `string` \| `null`
+
+Defined in: node_modules/@xmldom/xmldom/index.d.ts:571
+
+[MDN Reference](https://developer.mozilla.org/docs/Web/API/Node/lookupNamespaceURI)
+
+##### Parameters
+
+| Parameter | Type               |
+| --------- | ------------------ |
+| `prefix`  | `string` \| `null` |
+
+##### Returns
+
+`string` \| `null`
+
+##### Inherited from
+
+`CharacterData.lookupNamespaceURI`
+
+#### lookupPrefix()
+
+> **lookupPrefix**(`namespace`): `string` \| `null`
+
+Defined in: node_modules/@xmldom/xmldom/index.d.ts:574
+
+[MDN Reference](https://developer.mozilla.org/docs/Web/API/Node/lookupPrefix)
+
+##### Parameters
+
+| Parameter   | Type               |
+| ----------- | ------------------ |
+| `namespace` | `string` \| `null` |
+
+##### Returns
+
+`string` \| `null`
+
+##### Inherited from
+
+`CharacterData.lookupPrefix`
+
+#### normalize()
+
+> **normalize**(): `void`
+
+Defined in: node_modules/@xmldom/xmldom/index.d.ts:582
+
+Removes empty exclusive Text nodes and concatenates the data of remaining contiguous
+exclusive Text nodes into the first of their nodes.
+
+[MDN Reference](https://developer.mozilla.org/docs/Web/API/Node/normalize)
+
+##### Returns
+
+`void`
+
+##### Inherited from
+
+`CharacterData.normalize`
+
+#### removeChild()
+
+> **removeChild**(`child`): [`Node`](#node-1)
+
+Defined in: node_modules/@xmldom/xmldom/index.d.ts:585
+
+[MDN Reference](https://developer.mozilla.org/docs/Web/API/Node/removeChild)
+
+##### Parameters
+
+| Parameter | Type              |
+| --------- | ----------------- |
+| `child`   | [`Node`](#node-1) |
+
+##### Returns
+
+[`Node`](#node-1)
+
+##### Inherited from
+
+`CharacterData.removeChild`
+
+#### replaceChild()
+
+> **replaceChild**(`node`, `child`): [`Node`](#node-1)
+
+Defined in: node_modules/@xmldom/xmldom/index.d.ts:588
+
+[MDN Reference](https://developer.mozilla.org/docs/Web/API/Node/replaceChild)
+
+##### Parameters
+
+| Parameter | Type              |
+| --------- | ----------------- |
+| `node`    | [`Node`](#node-1) |
+| `child`   | [`Node`](#node-1) |
+
+##### Returns
+
+[`Node`](#node-1)
+
+##### Inherited from
+
+`CharacterData.replaceChild`
+
+#### replaceData()
+
+> **replaceData**(`offset`, `count`, `data`): `void`
+
+Defined in: node_modules/@xmldom/xmldom/index.d.ts:1030
+
+[MDN Reference](https://developer.mozilla.org/docs/Web/API/CharacterData/replaceData)
+
+##### Parameters
+
+| Parameter | Type     |
+| --------- | -------- |
+| `offset`  | `number` |
+| `count`   | `number` |
+| `data`    | `string` |
+
+##### Returns
+
+`void`
+
+##### Inherited from
+
+`CharacterData.replaceData`
+
+#### splitText()
+
+> **splitText**(`offset`): [`Text`](#text-1)
+
+Defined in: node_modules/@xmldom/xmldom/index.d.ts:1059
+
+Splits data at the given offset and returns the remainder as Text node.
+
+[MDN Reference](https://developer.mozilla.org/docs/Web/API/Text/splitText)
+
+##### Parameters
+
+| Parameter | Type     |
+| --------- | -------- |
+| `offset`  | `number` |
+
+##### Returns
+
+[`Text`](#text-1)
+
+#### substringData()
+
+> **substringData**(`offset`, `count`): `string`
+
+Defined in: node_modules/@xmldom/xmldom/index.d.ts:1032
+
+[MDN Reference](https://developer.mozilla.org/docs/Web/API/CharacterData/substringData)
+
+##### Parameters
+
+| Parameter | Type     |
+| --------- | -------- |
+| `offset`  | `number` |
+| `count`   | `number` |
+
+##### Returns
+
+`string`
+
+##### Inherited from
+
+`CharacterData.substringData`
+
+---
+
+## AdapterOptions\<A\>
+
+> **AdapterOptions**\<`A`\> = `A` _extends_ [`EpubStorageAdapterClass`](#epubstorageadapterclass)\<infer Opts\> ? `Opts` : `object`
+
+Defined in: [libraries/epub/src/adapters/interface.ts:111](https://gitlab.com/storyteller-platform/storyteller/-/blob/main/libraries/epub/src/adapters/interface.ts#L111)
+
+### Type Parameters
+
+| Type Parameter |
+| -------------- |
+| `A`            |
+
+---
+
+## ArchiveSource
+
+> **ArchiveSource** = `string` \| `Uint8Array` \| `Blob`
+
+Defined in: [libraries/epub/src/adapters/interface.ts:12](https://gitlab.com/storyteller-platform/storyteller/-/blob/main/libraries/epub/src/adapters/interface.ts#L12)
+
+---
+
+## Attr
+
+> **Attr** = `InstanceOf`\<[`Attr`](#attr-1)\>
+
+Defined in: node_modules/@xmldom/xmldom/index.d.ts:664
+
+A DOM element's attribute as an object. In most DOM methods, you will probably directly
+retrieve the attribute as a string (e.g., Element.getAttribute(), but certain functions (e.g.,
+Element.getAttributeNode()) or means of iterating give Attr types.
+
+[MDN Reference](https://developer.mozilla.org/docs/Web/API/Attr)
+
+---
+
+## Document
+
+> **Document** = `InstanceOf`\<[`Document`](#document-1)\>
+
+Defined in: node_modules/@xmldom/xmldom/index.d.ts:1188
+
+---
+
+## DocumentType
+
+> **DocumentType** = `InstanceOf`\<`DocumentFragment`\>
+
+Defined in: node_modules/@xmldom/xmldom/index.d.ts:1431
+
+---
+
+## Element
+
+> **Element** = `InstanceOf`\<[`Element`](#element-1)\>
+
+Defined in: node_modules/@xmldom/xmldom/index.d.ts:842
+
+Element is the most general base class from which all objects in a Document inherit. It only
+has methods and properties common to all kinds of elements. More specific classes inherit from
+Element.
+
+[MDN Reference](https://developer.mozilla.org/docs/Web/API/Element)
+
+---
+
+## EpubInstanceFor\<A\>
+
+> **EpubInstanceFor**\<`A`\> = `A`\[`"capabilities"`\]\[`"writable"`\] _extends_ `true` ? [`Epub`](#epub) : [`EpubReader`](#epubreader)
+
+Defined in: [libraries/epub/src/index.tsx:3502](https://gitlab.com/storyteller-platform/storyteller/-/blob/main/libraries/epub/src/index.tsx#L3502)
+
+Resolves to [Epub](#epub) for writable adapters, [EpubReader](#epubreader) for read-only ones.
+
+The conditional pivots on `capabilities.writable`, which must be a literal
+`true`/`false` on the adapter class (use `as const`) for inference to work.
+
+### Type Parameters
+
+| Type Parameter                                                      |
+| ------------------------------------------------------------------- |
+| `A` _extends_ [`EpubStorageAdapterClass`](#epubstorageadapterclass) |
+
+---
+
+## EpubMetadata
+
+> **EpubMetadata** = [`MetadataEntry`](#metadataentry)[]
+
+Defined in: [libraries/epub/src/index.tsx:142](https://gitlab.com/storyteller-platform/storyteller/-/blob/main/libraries/epub/src/index.tsx#L142)
+
+---
+
+## EpubReader
+
+> **EpubReader** = `Pick`\<[`Epub`](#epub), `"storage"` \| `"findMetadataItem"` \| `"findAllMetadataItems"` \| `"resolveHref"` \| `"readFileContents"` \| `"readItemContents"` \| `"readXhtmlItemContents"` \| `"discardAndClose"` \| `Extract`\<keyof [`Epub`](#epub), `` `get${string}` ``\>\> & `Disposable`
+
+Defined in: [libraries/epub/src/index.tsx:240](https://gitlab.com/storyteller-platform/storyteller/-/blob/main/libraries/epub/src/index.tsx#L240)
+
+Read-only view of an EPUB
+Returned by Epub.using(MemoryAdapter).from(...) and by Epub.from(path, { readonly: true })
+
+---
+
+## EpubStorageKind
+
+> **EpubStorageKind** = `"tmp-dir"` \| `"in-memory"` \| `string` & `object`
+
+Defined in: [libraries/epub/src/adapters/interface.ts:10](https://gitlab.com/storyteller-platform/storyteller/-/blob/main/libraries/epub/src/adapters/interface.ts#L10)
+
+Pluggable storage backend for an Epub instance
+
+Built-in adapters:
+
+- [TmpFsAdapter](#tmpfsadapter) extracts the archive to a tmp directory and
+  supports the full read/write/save/upgrade
+- [MemoryAdapter](#memoryadapter) keeps an in-memory zip handle and supports
+  reads only
+
+---
+
+## InMemoryEpubReader
+
+> **InMemoryEpubReader** = [`EpubReader`](#epubreader) & `object`
+
+Defined in: [libraries/epub/src/index.tsx:258](https://gitlab.com/storyteller-platform/storyteller/-/blob/main/libraries/epub/src/index.tsx#L258)
+
+Readonly Epub-instance backed by an in-memory zip handle
+Returned by `Epub.using(MemoryAdapter).from(...)`
+
+### Type Declaration
+
+#### storage
+
+> `readonly` **storage**: `"in-memory"`
+
+---
+
+## ManifestItem
+
+> **ManifestItem** = `object`
+
+Defined in: [libraries/epub/src/index.tsx:125](https://gitlab.com/storyteller-platform/storyteller/-/blob/main/libraries/epub/src/index.tsx#L125)
+
+### Properties
+
+#### fallback?
+
+> `optional` **fallback**: `string`
+
+Defined in: [libraries/epub/src/index.tsx:130](https://gitlab.com/storyteller-platform/storyteller/-/blob/main/libraries/epub/src/index.tsx#L130)
+
+#### href
+
+> **href**: `string`
+
+Defined in: [libraries/epub/src/index.tsx:127](https://gitlab.com/storyteller-platform/storyteller/-/blob/main/libraries/epub/src/index.tsx#L127)
+
+#### id
+
+> **id**: `string`
+
+Defined in: [libraries/epub/src/index.tsx:126](https://gitlab.com/storyteller-platform/storyteller/-/blob/main/libraries/epub/src/index.tsx#L126)
+
+#### mediaOverlay?
+
+> `optional` **mediaOverlay**: `string`
+
+Defined in: [libraries/epub/src/index.tsx:131](https://gitlab.com/storyteller-platform/storyteller/-/blob/main/libraries/epub/src/index.tsx#L131)
+
+#### mediaType?
+
+> `optional` **mediaType**: `string`
+
+Defined in: [libraries/epub/src/index.tsx:129](https://gitlab.com/storyteller-platform/storyteller/-/blob/main/libraries/epub/src/index.tsx#L129)
+
+#### properties?
+
+> `optional` **properties**: `string`[]
+
+Defined in: [libraries/epub/src/index.tsx:132](https://gitlab.com/storyteller-platform/storyteller/-/blob/main/libraries/epub/src/index.tsx#L132)
+
+#### title?
+
+> `optional` **title**: `string`
+
+Defined in: [libraries/epub/src/index.tsx:128](https://gitlab.com/storyteller-platform/storyteller/-/blob/main/libraries/epub/src/index.tsx#L128)
+
+---
+
+## MetadataEntry
+
+> **MetadataEntry** = `object`
+
+Defined in: [libraries/epub/src/index.tsx:135](https://gitlab.com/storyteller-platform/storyteller/-/blob/main/libraries/epub/src/index.tsx#L135)
+
+### Properties
+
+#### id?
+
+> `optional` **id**: `string`
+
+Defined in: [libraries/epub/src/index.tsx:136](https://gitlab.com/storyteller-platform/storyteller/-/blob/main/libraries/epub/src/index.tsx#L136)
+
+#### properties
+
+> **properties**: `Record`\<`string`, `string`\>
+
+Defined in: [libraries/epub/src/index.tsx:138](https://gitlab.com/storyteller-platform/storyteller/-/blob/main/libraries/epub/src/index.tsx#L138)
+
+#### type
+
+> **type**: `string`
+
+Defined in: [libraries/epub/src/index.tsx:137](https://gitlab.com/storyteller-platform/storyteller/-/blob/main/libraries/epub/src/index.tsx#L137)
+
+#### value
+
+> **value**: `string` \| `undefined`
+
+Defined in: [libraries/epub/src/index.tsx:139](https://gitlab.com/storyteller-platform/storyteller/-/blob/main/libraries/epub/src/index.tsx#L139)
+
+---
+
+## NavigationList
+
+> **NavigationList** = [`NavigationItem`](#navigationitem)[]
+
+Defined in: [libraries/epub/src/index.tsx:214](https://gitlab.com/storyteller-platform/storyteller/-/blob/main/libraries/epub/src/index.tsx#L214)
+
+---
+
+## Node
+
+> **Node** = `InstanceOf`\<[`Node`](#node-1)\> & `object`
+
+Defined in: node_modules/@xmldom/xmldom/index.d.ts:368
+
+### Type Declaration
+
+#### ATTRIBUTE_NODE
+
+> `readonly` **ATTRIBUTE_NODE**: `2`
+
+#### CDATA_SECTION_NODE
+
+> `readonly` **CDATA_SECTION_NODE**: `4`
+
+node is a CDATASection node.
+
+#### COMMENT_NODE
+
+> `readonly` **COMMENT_NODE**: `8`
+
+node is a Comment node.
+
+#### DOCUMENT_FRAGMENT_NODE
+
+> `readonly` **DOCUMENT_FRAGMENT_NODE**: `11`
+
+node is a DocumentFragment node.
+
+#### DOCUMENT_NODE
+
+> `readonly` **DOCUMENT_NODE**: `9`
+
+node is a document.
+
+#### DOCUMENT_POSITION_CONTAINED_BY
+
+> `readonly` **DOCUMENT_POSITION_CONTAINED_BY**: `16`
+
+Set when other is a descendant of node.
+
+#### DOCUMENT_POSITION_CONTAINS
+
+> `readonly` **DOCUMENT_POSITION_CONTAINS**: `8`
+
+Set when other is an ancestor of node.
+
+#### DOCUMENT_POSITION_DISCONNECTED
+
+> `readonly` **DOCUMENT_POSITION_DISCONNECTED**: `1`
+
+Set when node and other are not in the same tree.
+
+#### DOCUMENT_POSITION_FOLLOWING
+
+> `readonly` **DOCUMENT_POSITION_FOLLOWING**: `4`
+
+Set when other is following node.
+
+#### DOCUMENT_POSITION_IMPLEMENTATION_SPECIFIC
+
+> `readonly` **DOCUMENT_POSITION_IMPLEMENTATION_SPECIFIC**: `32`
+
+#### DOCUMENT_POSITION_PRECEDING
+
+> `readonly` **DOCUMENT_POSITION_PRECEDING**: `2`
+
+Set when other is preceding node.
+
+#### DOCUMENT_TYPE_NODE
+
+> `readonly` **DOCUMENT_TYPE_NODE**: `10`
+
+node is a doctype.
+
+#### ELEMENT_NODE
+
+> `readonly` **ELEMENT_NODE**: `1`
+
+node is an element.
+
+#### ENTITY_NODE
+
+> `readonly` **ENTITY_NODE**: `6`
+
+#### ENTITY_REFERENCE_NODE
+
+> `readonly` **ENTITY_REFERENCE_NODE**: `5`
+
+#### NOTATION_NODE
+
+> `readonly` **NOTATION_NODE**: `12`
+
+#### PROCESSING_INSTRUCTION_NODE
+
+> `readonly` **PROCESSING_INSTRUCTION_NODE**: `7`
+
+node is a ProcessingInstruction node.
+
+#### TEXT_NODE
+
+> `readonly` **TEXT_NODE**: `3`
+
+node is a Text node.
+
+---
+
+## Text
+
+> **Text** = `InstanceOf`\<[`Text`](#text-1)\>
+
+Defined in: node_modules/@xmldom/xmldom/index.d.ts:1051
+
+The textual content of Element or Attr. If an element has no markup within its content, it has
+a single child implementing Text that contains the element's text. However, if the element
+contains markup, it is parsed into information items and Text nodes that form its children.
+
+**This implementation differs from the specification:** not constructable,
+use `document.createTextNode(data)` instead.
+
+[MDN Reference](https://developer.mozilla.org/docs/Web/API/Text)
+
+---
+
+## XmlDiagnostic
+
+> **XmlDiagnostic** = `object`
+
+Defined in: [libraries/epub/src/xml.ts:240](https://gitlab.com/storyteller-platform/storyteller/-/blob/main/libraries/epub/src/xml.ts#L240)
+
+### Properties
+
+#### column?
+
+> `optional` **column**: `number`
+
+Defined in: [libraries/epub/src/xml.ts:245](https://gitlab.com/storyteller-platform/storyteller/-/blob/main/libraries/epub/src/xml.ts#L245)
+
+#### level
+
+> **level**: `"warning"` \| `"error"` \| `"fatalError"`
+
+Defined in: [libraries/epub/src/xml.ts:242](https://gitlab.com/storyteller-platform/storyteller/-/blob/main/libraries/epub/src/xml.ts#L242)
+
+#### line?
+
+> `optional` **line**: `number`
+
+Defined in: [libraries/epub/src/xml.ts:244](https://gitlab.com/storyteller-platform/storyteller/-/blob/main/libraries/epub/src/xml.ts#L244)
+
+#### message
+
+> **message**: `string`
+
+Defined in: [libraries/epub/src/xml.ts:243](https://gitlab.com/storyteller-platform/storyteller/-/blob/main/libraries/epub/src/xml.ts#L243)
+
+---
+
+## NS
+
+> `const` **NS**: `object`
+
+Defined in: [libraries/epub/src/xml.ts:291](https://gitlab.com/storyteller-platform/storyteller/-/blob/main/libraries/epub/src/xml.ts#L291)
+
+The XML surface. Publication-level operations live on [Epub](#epub); for
+building and inspecting XML trees directly, use these.
+
+The DOM node types are re-exported so that callers do not need to depend on
+`@xmldom/xmldom` themselves.
+
+### Type Declaration
+
+#### dc
+
+> **dc**: `string` = `"http://purl.org/dc/elements/1.1/"`
+
+#### ds
+
+> **ds**: `string` = `"http://www.w3.org/2000/09/xmldsig#"`
+
+#### enc
+
+> **enc**: `string` = `"http://www.w3.org/2001/04/xmlenc#"`
+
+#### epub
+
+> **epub**: `string` = `"http://www.idpf.org/2007/ops"`
+
+#### opf
+
+> **opf**: `string` = `"http://www.idpf.org/2007/opf"`
+
+#### xhtml
+
+> **xhtml**: `string` = `"http://www.w3.org/1999/xhtml"`
+
+#### xlink
+
+> **xlink**: `string` = `"http://www.w3.org/1999/xlink"`
+
+#### xml
+
+> **xml**: `string` = `"http://www.w3.org/XML/1998/namespace"`
+
+#### xmlns
+
+> **xmlns**: `string` = `"http://www.w3.org/2000/xmlns/"`
+
+---
+
+## xmlId()
+
+> `const` **xmlId**: (`size?`) => `string`
+
+Defined in: [libraries/epub/src/xml.ts:12](https://gitlab.com/storyteller-platform/storyteller/-/blob/main/libraries/epub/src/xml.ts#L12)
+
+The XML surface. Publication-level operations live on [Epub](#epub); for
+building and inspecting XML trees directly, use these.
+
+The DOM node types are re-exported so that callers do not need to depend on
+`@xmldom/xmldom` themselves.
+
+### Parameters
+
+| Parameter | Type     |
+| --------- | -------- |
+| `size?`   | `number` |
+
+### Returns
+
+`string`
+
+---
+
+## XMLSerializer
+
+> **XMLSerializer**: _typeof_ `XMLSerializer`
+
+Defined in: [libraries/epub/src/xml.ts:19](https://gitlab.com/storyteller-platform/storyteller/-/blob/main/libraries/epub/src/xml.ts#L19)
+
+The XML surface. Publication-level operations live on [Epub](#epub); for
+building and inspecting XML trees directly, use these.
+
+The DOM node types are re-exported so that callers do not need to depend on
+`@xmldom/xmldom` themselves.
+
+---
+
+## addLinkToXhtmlHead()
+
+> **addLinkToXhtmlHead**(`document`, `link`): `void`
+
+Defined in: [libraries/epub/src/xml.ts:222](https://gitlab.com/storyteller-platform/storyteller/-/blob/main/libraries/epub/src/xml.ts#L222)
+
+The XML surface. Publication-level operations live on [Epub](#epub); for
+building and inspecting XML trees directly, use these.
+
+The DOM node types are re-exported so that callers do not need to depend on
+`@xmldom/xmldom` themselves.
+
+### Parameters
+
+| Parameter   | Type                                                       |
+| ----------- | ---------------------------------------------------------- |
+| `document`  | [`Document`](#document-1)                                  |
+| `link`      | \{ `href`: `string`; `rel`: `string`; `type`: `string`; \} |
+| `link.href` | `string`                                                   |
+| `link.rel`  | `string`                                                   |
+| `link.type` | `string`                                                   |
+
+### Returns
+
+`void`
+
+---
+
+## adoptNamespaces()
+
+> **adoptNamespaces**(`node`): `void`
+
+Defined in: [libraries/epub/src/xml.ts:61](https://gitlab.com/storyteller-platform/storyteller/-/blob/main/libraries/epub/src/xml.ts#L61)
+
+The XML surface. Publication-level operations live on [Epub](#epub); for
+building and inspecting XML trees directly, use these.
+
+The DOM node types are re-exported so that callers do not need to depend on
+`@xmldom/xmldom` themselves.
+
+### Parameters
+
+| Parameter | Type                    |
+| --------- | ----------------------- |
+| `node`    | [`Element`](#element-1) |
+
+### Returns
+
+`void`
+
+### Privateremarks
+
+`x()` builds elements in no namespace. That serializes correctly, because a
+child in no namespace inherits the enclosing default namespace on the way
+out, but in memory the elements report `namespaceURI === null` and so are
+invisible to namespace-aware queries such as `getElementsByTagNameNS`.
+Calling this after inserting a node makes the tree report the namespace its
+position implies.
+
+---
+
+## createDocument()
+
+> **createDocument**(`namespaceUri`, `qualifiedName`, `docType?`): [`Document`](#document-1)
+
+Defined in: [libraries/epub/src/xml.ts:362](https://gitlab.com/storyteller-platform/storyteller/-/blob/main/libraries/epub/src/xml.ts#L362)
+
+The XML surface. Publication-level operations live on [Epub](#epub); for
+building and inspecting XML trees directly, use these.
+
+The DOM node types are re-exported so that callers do not need to depend on
+`@xmldom/xmldom` themselves.
+
+### Parameters
+
+| Parameter       | Type                                        |
+| --------------- | ------------------------------------------- |
+| `namespaceUri`  | `string` \| `null`                          |
+| `qualifiedName` | `string`                                    |
+| `docType?`      | [`DocumentType`](#documenttype-2) \| `null` |
+
+### Returns
+
+[`Document`](#document-1)
+
+---
+
+## createDocumentType()
+
+> **createDocumentType**(`qualifiedName`, `publicId?`, `systemId?`): [`DocumentType`](#documenttype-2)
+
+Defined in: [libraries/epub/src/xml.ts:374](https://gitlab.com/storyteller-platform/storyteller/-/blob/main/libraries/epub/src/xml.ts#L374)
+
+The XML surface. Publication-level operations live on [Epub](#epub); for
+building and inspecting XML trees directly, use these.
+
+The DOM node types are re-exported so that callers do not need to depend on
+`@xmldom/xmldom` themselves.
+
+### Parameters
+
+| Parameter       | Type     |
+| --------------- | -------- |
+| `qualifiedName` | `string` |
+| `publicId?`     | `string` |
+| `systemId?`     | `string` |
+
+### Returns
+
+[`DocumentType`](#documenttype-2)
+
+---
+
+## declareDefaultNamespace()
+
+> **declareDefaultNamespace**(`element`, `uri`): `void`
+
+Defined in: [libraries/epub/src/xml.ts:85](https://gitlab.com/storyteller-platform/storyteller/-/blob/main/libraries/epub/src/xml.ts#L85)
+
+The XML surface. Publication-level operations live on [Epub](#epub); for
+building and inspecting XML trees directly, use these.
+
+The DOM node types are re-exported so that callers do not need to depend on
+`@xmldom/xmldom` themselves.
+
+### Parameters
+
+| Parameter | Type                    |
+| --------- | ----------------------- |
+| `element` | [`Element`](#element-1) |
+| `uri`     | `string`                |
+
+### Returns
+
+`void`
+
+---
+
+## findXmlChildByName()
+
+> **findXmlChildByName**(`name`, `element`, `filter?`): [`Element`](#element-1) \| `undefined`
+
+Defined in: [libraries/epub/src/xml.ts:164](https://gitlab.com/storyteller-platform/storyteller/-/blob/main/libraries/epub/src/xml.ts#L164)
+
+The XML surface. Publication-level operations live on [Epub](#epub); for
+building and inspecting XML trees directly, use these.
+
+The DOM node types are re-exported so that callers do not need to depend on
+`@xmldom/xmldom` themselves.
+
+### Parameters
+
+| Parameter | Type                                                 |
+| --------- | ---------------------------------------------------- |
+| `name`    | `string`                                             |
+| `element` | [`Element`](#element-1) \| [`Document`](#document-1) |
+| `filter?` | (`node`) => `boolean`                                |
+
+### Returns
+
+[`Element`](#element-1) \| `undefined`
+
+---
+
+## findXmlChildByNameNS()
+
+> **findXmlChildByNameNS**(`namespaceUri`, `name`, `element`, `filter?`): [`Element`](#element-1) \| `undefined`
+
+Defined in: [libraries/epub/src/xml.ts:141](https://gitlab.com/storyteller-platform/storyteller/-/blob/main/libraries/epub/src/xml.ts#L141)
+
+The XML surface. Publication-level operations live on [Epub](#epub); for
+building and inspecting XML trees directly, use these.
+
+The DOM node types are re-exported so that callers do not need to depend on
+`@xmldom/xmldom` themselves.
+
+### Parameters
+
+| Parameter      | Type                                                 |
+| -------------- | ---------------------------------------------------- |
+| `namespaceUri` | `string` \| `null`                                   |
+| `name`         | `string`                                             |
+| `element`      | [`Element`](#element-1) \| [`Document`](#document-1) |
+| `filter?`      | (`node`) => `boolean`                                |
+
+### Returns
+
+[`Element`](#element-1) \| `undefined`
+
+---
+
+## findXmlDescendantByName()
+
+> **findXmlDescendantByName**(`name`, `element`, `filter?`): [`Element`](#element-1) \| `undefined`
+
+Defined in: [libraries/epub/src/xml.ts:210](https://gitlab.com/storyteller-platform/storyteller/-/blob/main/libraries/epub/src/xml.ts#L210)
+
+The XML surface. Publication-level operations live on [Epub](#epub); for
+building and inspecting XML trees directly, use these.
+
+The DOM node types are re-exported so that callers do not need to depend on
+`@xmldom/xmldom` themselves.
+
+### Parameters
+
+| Parameter | Type                                                 |
+| --------- | ---------------------------------------------------- |
+| `name`    | `string`                                             |
+| `element` | [`Element`](#element-1) \| [`Document`](#document-1) |
+| `filter?` | (`node`) => `boolean`                                |
+
+### Returns
+
+[`Element`](#element-1) \| `undefined`
+
+---
+
+## findXmlDescendantByNameNS()
+
+> **findXmlDescendantByNameNS**(`namespaceUri`, `name`, `element`, `filter?`): [`Element`](#element-1) \| `undefined`
+
+Defined in: [libraries/epub/src/xml.ts:179](https://gitlab.com/storyteller-platform/storyteller/-/blob/main/libraries/epub/src/xml.ts#L179)
+
+The XML surface. Publication-level operations live on [Epub](#epub); for
+building and inspecting XML trees directly, use these.
+
+The DOM node types are re-exported so that callers do not need to depend on
+`@xmldom/xmldom` themselves.
+
+### Parameters
+
+| Parameter      | Type                                                 |
+| -------------- | ---------------------------------------------------- |
+| `namespaceUri` | `string` \| `null`                                   |
+| `name`         | `string`                                             |
+| `element`      | [`Element`](#element-1) \| [`Document`](#document-1) |
+| `filter?`      | (`node`) => `boolean`                                |
+
+### Returns
+
+[`Element`](#element-1) \| `undefined`
+
+---
+
+## getXhtmlBody()
+
+> **getXhtmlBody**(`document`): [`Element`](#element-1)
+
+Defined in: [libraries/epub/src/xml.ts:127](https://gitlab.com/storyteller-platform/storyteller/-/blob/main/libraries/epub/src/xml.ts#L127)
+
+The XML surface. Publication-level operations live on [Epub](#epub); for
+building and inspecting XML trees directly, use these.
+
+The DOM node types are re-exported so that callers do not need to depend on
+`@xmldom/xmldom` themselves.
+
+### Parameters
+
+| Parameter  | Type                      |
+| ---------- | ------------------------- |
+| `document` | [`Document`](#document-1) |
+
+### Returns
+
+[`Element`](#element-1)
+
+---
+
+## insert()
+
+> **insert**\<`T`\>(`parent`, `child`, `reference?`): `T`
+
+Defined in: [libraries/epub/src/xml.ts:96](https://gitlab.com/storyteller-platform/storyteller/-/blob/main/libraries/epub/src/xml.ts#L96)
+
+The XML surface. Publication-level operations live on [Epub](#epub); for
+building and inspecting XML trees directly, use these.
+
+The DOM node types are re-exported so that callers do not need to depend on
+`@xmldom/xmldom` themselves.
+
+### Type Parameters
+
+| Type Parameter                  |
+| ------------------------------- |
+| `T` _extends_ [`Node`](#node-1) |
+
+### Parameters
+
+| Parameter    | Type                        |
+| ------------ | --------------------------- |
+| `parent`     | [`Element`](#element-1)     |
+| `child`      | `T`                         |
+| `reference?` | [`Node`](#node-1) \| `null` |
+
+### Returns
+
+`T`
+
+---
+
+## isCdata()
+
+> **isCdata**(`n`): `n is CharacterData`
+
+Defined in: [libraries/epub/src/xml.ts:29](https://gitlab.com/storyteller-platform/storyteller/-/blob/main/libraries/epub/src/xml.ts#L29)
+
+The XML surface. Publication-level operations live on [Epub](#epub); for
+building and inspecting XML trees directly, use these.
+
+The DOM node types are re-exported so that callers do not need to depend on
+`@xmldom/xmldom` themselves.
+
+### Parameters
+
+| Parameter | Type              |
+| --------- | ----------------- |
+| `n`       | [`Node`](#node-1) |
+
+### Returns
+
+`n is CharacterData`
+
+---
+
+## isComment()
+
+> **isComment**(`n`): `n is CharacterData`
+
+Defined in: [libraries/epub/src/xml.ts:33](https://gitlab.com/storyteller-platform/storyteller/-/blob/main/libraries/epub/src/xml.ts#L33)
+
+The XML surface. Publication-level operations live on [Epub](#epub); for
+building and inspecting XML trees directly, use these.
+
+The DOM node types are re-exported so that callers do not need to depend on
+`@xmldom/xmldom` themselves.
+
+### Parameters
+
+| Parameter | Type              |
+| --------- | ----------------- |
+| `n`       | [`Node`](#node-1) |
+
+### Returns
+
+`n is CharacterData`
+
+---
+
+## isElement()
+
+> **isElement**(`n`): `n is Element`
+
+Defined in: [libraries/epub/src/xml.ts:21](https://gitlab.com/storyteller-platform/storyteller/-/blob/main/libraries/epub/src/xml.ts#L21)
+
+The XML surface. Publication-level operations live on [Epub](#epub); for
+building and inspecting XML trees directly, use these.
+
+The DOM node types are re-exported so that callers do not need to depend on
+`@xmldom/xmldom` themselves.
+
+### Parameters
+
+| Parameter | Type              |
+| --------- | ----------------- |
+| `n`       | [`Node`](#node-1) |
+
+### Returns
+
+`n is Element`
+
+---
+
+## isText()
+
+> **isText**(`n`): `n is CharacterData`
+
+Defined in: [libraries/epub/src/xml.ts:25](https://gitlab.com/storyteller-platform/storyteller/-/blob/main/libraries/epub/src/xml.ts#L25)
+
+The XML surface. Publication-level operations live on [Epub](#epub); for
+building and inspecting XML trees directly, use these.
+
+The DOM node types are re-exported so that callers do not need to depend on
+`@xmldom/xmldom` themselves.
+
+### Parameters
+
+| Parameter | Type              |
+| --------- | ----------------- |
+| `n`       | [`Node`](#node-1) |
+
+### Returns
+
+`n is CharacterData`
+
+---
+
+## parse()
+
+> **parse**(`xml`, `mediaType`, `onError?`): [`Document`](#document-1)
+
+Defined in: [libraries/epub/src/xml.ts:248](https://gitlab.com/storyteller-platform/storyteller/-/blob/main/libraries/epub/src/xml.ts#L248)
+
+The XML surface. Publication-level operations live on [Epub](#epub); for
+building and inspecting XML trees directly, use these.
+
+The DOM node types are re-exported so that callers do not need to depend on
+`@xmldom/xmldom` themselves.
+
+### Parameters
+
+| Parameter   | Type                     |
+| ----------- | ------------------------ |
+| `xml`       | `string`                 |
+| `mediaType` | `string`                 |
+| `onError?`  | (`diagnostic`) => `void` |
+
+### Returns
+
+[`Document`](#document-1)
+
+---
+
+## replace()
+
+> **replace**\<`T`\>(`parent`, `newChild`, `oldChild`): `T`
+
+Defined in: [libraries/epub/src/xml.ts:112](https://gitlab.com/storyteller-platform/storyteller/-/blob/main/libraries/epub/src/xml.ts#L112)
+
+The XML surface. Publication-level operations live on [Epub](#epub); for
+building and inspecting XML trees directly, use these.
+
+The DOM node types are re-exported so that callers do not need to depend on
+`@xmldom/xmldom` themselves.
+
+### Type Parameters
+
+| Type Parameter                  |
+| ------------------------------- |
+| `T` _extends_ [`Node`](#node-1) |
+
+### Parameters
+
+| Parameter  | Type                    |
+| ---------- | ----------------------- |
+| `parent`   | [`Element`](#element-1) |
+| `newChild` | `T`                     |
+| `oldChild` | [`Node`](#node-1)       |
+
+### Returns
+
+`T`
+
+---
+
+## serialize()
+
+> **serialize**(`doc`, `options?`): `string`
+
+Defined in: [libraries/epub/src/xml.ts:269](https://gitlab.com/storyteller-platform/storyteller/-/blob/main/libraries/epub/src/xml.ts#L269)
+
+The XML surface. Publication-level operations live on [Epub](#epub); for
+building and inspecting XML trees directly, use these.
+
+The DOM node types are re-exported so that callers do not need to depend on
+`@xmldom/xmldom` themselves.
+
+### Parameters
+
+| Parameter           | Type                          |
+| ------------------- | ----------------------------- |
+| `doc`               | [`Node`](#node-1)             |
+| `options?`          | \{ `validate?`: `boolean`; \} |
+| `options.validate?` | `boolean`                     |
+
+### Returns
+
+`string`
+
+---
+
+## text()
+
+> **text**(`data`): [`Text`](#text-1)
+
+Defined in: [libraries/epub/src/xml.ts:358](https://gitlab.com/storyteller-platform/storyteller/-/blob/main/libraries/epub/src/xml.ts#L358)
+
+The XML surface. Publication-level operations live on [Epub](#epub); for
+building and inspecting XML trees directly, use these.
+
+The DOM node types are re-exported so that callers do not need to depend on
+`@xmldom/xmldom` themselves.
+
+### Parameters
+
+| Parameter | Type     |
+| --------- | -------- |
+| `data`    | `string` |
+
+### Returns
+
+[`Text`](#text-1)
+
+---
+
+## x()
+
+> **x**(`name`, `attributes?`, ...`children?`): [`Element`](#element-1)
+
+Defined in: [libraries/epub/src/xml.ts:305](https://gitlab.com/storyteller-platform/storyteller/-/blob/main/libraries/epub/src/xml.ts#L305)
+
+The XML surface. Publication-level operations live on [Epub](#epub); for
+building and inspecting XML trees directly, use these.
+
+The DOM node types are re-exported so that callers do not need to depend on
+`@xmldom/xmldom` themselves.
+
+### Parameters
+
+| Parameter      | Type                                                       |
+| -------------- | ---------------------------------------------------------- |
+| `name`         | `string`                                                   |
+| `attributes?`  | `Record`\<`string`, `string` \| `undefined`\> \| `null`    |
+| ...`children?` | (`string` \| [`Node`](#node-1) \| `null` \| `undefined`)[] |
+
+### Returns
+
+[`Element`](#element-1)

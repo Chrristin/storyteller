@@ -31,7 +31,8 @@ const FORWARDED_REQUEST_HEADERS = [
   "if-range",
 ]
 
-const ONE_SECOND = 1_000
+// Cache-Control max-age is expressed in seconds.
+const ONE_SECOND = 1
 const ONE_MINUTE = 60 * ONE_SECOND
 const ONE_HOUR = 60 * ONE_MINUTE
 const ONE_WEEK = 7 * 24 * ONE_HOUR
@@ -147,9 +148,25 @@ export const GET = async (
   request: NextRequest,
   context: { params: Promise<Params> },
 ) => {
-  const extension = extname(request.nextUrl.pathname)
+  const { bookId, path: pathSegments } = await context.params
+
+  if (
+    pathSegments.some(
+      (segment) =>
+        segment === "" ||
+        segment === "." ||
+        segment === ".." ||
+        segment.includes("/") ||
+        segment.includes("\\") ||
+        segment.includes("?") ||
+        segment.includes("#"),
+    )
+  ) {
+    return Response.json({ message: "Invalid path" }, { status: 400 })
+  }
+
+  const extension = extname(pathSegments.at(-1) ?? "").toLowerCase()
   // in safari the iframe cannot easily access the cookies
-  // TODO: figure out how to do that using the storage access api
   const skipAuth = [
     ".jpeg",
     ".jpg",
@@ -165,9 +182,8 @@ export const GET = async (
     user = await assertHasPermission("bookRead")
   }
 
-  const { bookId, path: pathSegments } = await context.params
   const searchParams = request.nextUrl.searchParams
-  const path = pathSegments.join("/")
+  const path = pathSegments.map(encodeURIComponent).join("/")
 
   const cacheBust =
     searchParams.get("v") ||
@@ -318,6 +334,24 @@ export const GET = async (
     )
   }
 
+  const contentType = response.headers.get("content-type") ?? ""
+  if (
+    skipAuth &&
+    !contentType.startsWith("image/") &&
+    !contentType.startsWith("text/css")
+  ) {
+    await response.body?.cancel()
+    return Response.json(
+      { message: `Could not find ${path}` },
+      {
+        status: 404,
+        headers: {
+          "Cache-Control": "no-cache, no-store, must-revalidate",
+        },
+      },
+    )
+  }
+
   if (!response.body) {
     return new Response(null, {
       headers: {
@@ -338,6 +372,8 @@ export const GET = async (
       : cacheRule.directive,
   )
   responseHeaders.set("Vary", "Authorization")
+  responseHeaders.set("Content-Security-Policy", "sandbox")
+  responseHeaders.set("X-Content-Type-Options", "nosniff")
 
   // we need to do this somewhat awkward song-and-dance because otherwise the stream will stay open, like, forever, until readium times it out
   // weirdly that doesn't cause any issues seemingly other than some errors in the console, but probably best to handle it properly

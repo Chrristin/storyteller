@@ -3,7 +3,7 @@ import { type FileHandle, open } from "node:fs/promises"
 
 import { createReadableStreamFromReadable } from "@remix-run/node"
 
-import { MediaType } from "@storyteller-platform/media-types"
+import { MediaType } from "@storyteller/media-types"
 
 import { logger } from "@/logging"
 
@@ -113,6 +113,8 @@ export async function streamPartialFile(
       "Content-Type": mimeType ?? MediaType.OCTET_STREAM.mime,
       "Content-Length": `${end - start + 1}`,
       "Accept-Ranges": "bytes",
+      "Content-Security-Policy": "sandbox",
+      "X-Content-Type-Options": "nosniff",
       "Last-Modified": new Date(stats.mtime).toString(),
       Etag: etag,
       ...(requested && {

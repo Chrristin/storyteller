@@ -74,7 +74,7 @@ if (!skipBuild) {
   for (const path of envFiles) renameSync(path, `${path}.tauri-build-backup`)
   try {
     run(
-      "yarn workspaces foreach -Rpt --from @storyteller-platform/web --exclude @storyteller-platform/eslint run build",
+      "yarn workspaces foreach -Rpt --from @storyteller/web --exclude @storyteller/eslint run build",
       repoRoot,
     )
   } finally {
@@ -121,7 +121,7 @@ function stagePrebuild(library: string, prebuild: string, what: string) {
     join(
       webStaging,
       "work-dist",
-      "@storyteller-platform",
+      "@storyteller",
       library,
       "prebuilds",
       prebuild,
@@ -138,7 +138,6 @@ function stagePrebuild(library: string, prebuild: string, what: string) {
   }
 }
 
-stagePrebuild("align", target.alignPrebuild, "align native addon prebuild")
 if (target.platform === "darwin" && target.arch === "arm64") {
   stagePrebuild(
     "mlx-audio",

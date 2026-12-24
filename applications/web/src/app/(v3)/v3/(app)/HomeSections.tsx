@@ -2,6 +2,9 @@
 
 import { Fragment } from "react"
 
+import { useTranslation } from "@storyteller/intl"
+import { TooltipButton } from "@storyteller/web-ui/tooltip-button"
+
 import { useCommandSearch } from "@v3/_/components/command-search"
 import { AddSectionSection } from "@v3/_/components/home/AddSectionSection"
 import { GetStartedSection } from "@v3/_/components/home/GetStartedSection"
@@ -9,10 +12,8 @@ import { HeroSection } from "@v3/_/components/home/HeroSection"
 import { SectionMenu } from "@v3/_/components/home/SectionMenu"
 import { StatsBar } from "@v3/_/components/home/StatsBar"
 import { ShelfManager, ShelfRow } from "@v3/_/components/shelves"
-import { useTranslation } from "@v3/_/hooks/use-translation"
 import { cn } from "@v3/_/lib/utils"
 
-import { TooltipButton } from "@/app/(v3)/v3/_/components/ui/tooltip-button"
 import { type HomeSectionWithDetails } from "@/database/shelves"
 import * as icon from "@/icons"
 import { useListHomeSectionsQuery } from "@/store/api"

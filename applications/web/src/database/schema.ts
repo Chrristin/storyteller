@@ -361,6 +361,9 @@ export interface Image {
 }
 
 export interface ImportRule {
+  audioImportStrategy:
+    | import("@/database/settingsTypes").AudioImportStrategy
+    | null
   bookUuid: import("@/uuid").UUID | null
   createdAt: Generated<string>
   epub2ImportStrategy:
@@ -394,11 +397,11 @@ export interface Job {
   position: Generated<number>
   progress: Generated<number>
   restart: import("@/work/distributor").RestartMode | null
-  stage: "SPLIT_TRACKS" | "TRANSCRIBE_CHAPTERS" | "SYNC_CHAPTERS" | null
+  stage: import("@/work/stages").Stage | null
   startedAt: string | null
   stats: ColumnType<import("@/work/jobStats").JobStats, string, string> | null
   status: Generated<import("@/jobStatuses").JobStatus>
-  type: import("@/database/jobs").JobType
+  type: import("@/jobStatuses").JobType
   updatedAt: Generated<string>
   uuid: Generated<import("@/uuid").UUID>
 }
@@ -480,7 +483,7 @@ export interface Readaloud {
   coverImageUuid: import("@/uuid").UUID | null
   coverOrigin: Generated<import("@/database/images").CoverOrigin>
   createdAt: Generated<string>
-  currentStage: "SPLIT_TRACKS" | "TRANSCRIBE_CHAPTERS" | "SYNC_CHAPTERS"
+  currentStage: import("@/work/stages").Stage
   duration: number | null
   filepath: string | null
   fileSize: number | null
@@ -618,6 +621,19 @@ export interface TokenRevokation {
   createdAt: Generated<string>
   token: string
   updatedAt: Generated<string>
+}
+
+export interface TranscodedFile {
+  audiobookUuid: import("@/uuid").UUID
+  audioHash: string | null
+  bitrate: string | null
+  codec: string
+  createdAt: Generated<string>
+  filepath: string
+  sourceFilepath: string | null
+  sourceHash: string | null
+  updatedAt: Generated<string>
+  uuid: Generated<import("@/uuid").UUID>
 }
 
 export interface User {
@@ -856,6 +872,7 @@ export interface DB {
   tag: Tag
   titleCleanupLog: TitleCleanupLog
   tokenRevokation: TokenRevokation
+  transcodedFile: TranscodedFile
   user: User
   userBookRating: UserBookRating
   userPermission: UserPermission

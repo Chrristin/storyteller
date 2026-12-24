@@ -3,27 +3,33 @@
 import { useCallback, useState } from "react"
 import { toast } from "sonner"
 
-import { Button } from "@v3/_/components/ui/button"
+import { useTranslation } from "@storyteller/intl"
+import { Button } from "@storyteller/web-ui/button"
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@v3/_/components/ui/card"
+} from "@storyteller/web-ui/card"
 import {
   ConfirmDialog,
   useConfirmAction,
-} from "@v3/_/components/ui/confirm-dialog"
-import { Input } from "@v3/_/components/ui/input"
-import { Label } from "@v3/_/components/ui/label"
-import { Switch } from "@v3/_/components/ui/switch"
-import { useTranslation } from "@v3/_/hooks/use-translation"
-
+} from "@storyteller/web-ui/confirm-dialog"
 import {
-  cronExpressionToMinutes,
-  minutesToCronExpression,
-} from "@/assets/library/scanner/triggers/cron"
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@storyteller/web-ui/dialog"
+import { Input } from "@storyteller/web-ui/input"
+import { Label } from "@storyteller/web-ui/label"
+import { Switch } from "@storyteller/web-ui/switch"
+
+import { usePostDownload } from "@/app/(v3)/v3/_/hooks/use-post-download"
+import { minutesToCronExpression } from "@/assets/library/scanner/triggers/cron"
 import { type Settings } from "@/database/settingsTypes"
 import * as icon from "@/icons"
 import {
@@ -34,6 +40,12 @@ import {
   useUpdateSettingsMutation,
 } from "@/store/api"
 import { formatFileSize } from "@/utils/formatFileSize"
+
+import {
+  ScheduleIntervalError,
+  ScheduleIntervalInput,
+  useScheduleInterval,
+} from "./schedule-interval"
 
 const DEFAULT_RETENTION = 5
 
@@ -161,7 +173,6 @@ function ScheduleSection() {
   const [retentionDraft, setRetentionDraft] = useState<number | undefined>(
     undefined,
   )
-  const [showCronInput, setShowCronInput] = useState(false)
 
   const cron =
     cronDraft !== undefined
@@ -169,30 +180,31 @@ function ScheduleSection() {
       : (settings?.backupCronExpression ?? null)
   const retention =
     retentionDraft ?? settings?.backupRetentionCount ?? DEFAULT_RETENTION
-  const intervalMinutes = cron ? cronExpressionToMinutes(cron) : null
+  const interval = useScheduleInterval(cron)
 
   const dirty =
     settings !== undefined &&
-    ((cronDraft !== undefined &&
-      cronDraft !== (settings.backupCronExpression ?? null)) ||
+    (interval.expression !== (settings.backupCronExpression ?? null) ||
       (retentionDraft !== undefined &&
         retentionDraft !==
           (settings.backupRetentionCount ?? DEFAULT_RETENTION)))
 
-  const handleSave = useCallback(async () => {
+  const handleSave = async () => {
+    if (interval.invalid) return
     // oxlint-disable-next-line typescript/no-unnecessary-type-assertion -- tsgolint treats the cast as unnecessary but it still narrows the type
     const result = await updateSettings({
-      backupCronExpression: cron,
+      backupCronExpression: interval.expression,
       backupRetentionCount: retention,
     } as Partial<Settings> as Settings)
     if ("error" in result) {
       toast.error(t("scheduleSaveFailed"))
     } else {
       toast.success(t("scheduleSaved"))
+      interval.reset()
       setCronDraft(undefined)
       setRetentionDraft(undefined)
     }
-  }, [updateSettings, cron, retention, t])
+  }
 
   return (
     <Card>
@@ -204,9 +216,10 @@ function ScheduleSection() {
         <div className="flex items-center gap-2">
           <Switch
             id="enableScheduledBackups"
-            checked={!!cron}
+            checked={interval.enabled}
             disabled={!settings}
             onCheckedChange={(checked) => {
+              interval.reset()
               setCronDraft(checked ? minutesToCronExpression(1440) : null)
             }}
           />
@@ -215,33 +228,28 @@ function ScheduleSection() {
           </Label>
         </div>
 
-        {cron && (
+        {interval.enabled && (
           <div className="space-y-3">
-            {!showCronInput ? (
+            {!interval.advanced ? (
               <>
                 <div className="space-y-1.5">
                   <Label htmlFor="backupIntervalMinutes">
                     {t("backupInterval")}
                   </Label>
-                  <Input
+                  <ScheduleIntervalInput
                     id="backupIntervalMinutes"
-                    type="number"
-                    min={1}
+                    interval={interval}
                     className="max-w-40"
-                    value={intervalMinutes ?? ""}
-                    onChange={(e) => {
-                      const minutes = Number(e.target.value)
-                      if (minutes > 0) {
-                        setCronDraft(minutesToCronExpression(minutes))
-                      }
-                    }}
                   />
                 </div>
                 <button
                   type="button"
                   className="text-muted-foreground hover:text-foreground text-xs underline"
                   onClick={() => {
-                    setShowCronInput(true)
+                    if (interval.changed && interval.expression) {
+                      setCronDraft(interval.expression)
+                    }
+                    interval.switchMode(true)
                   }}
                 >
                   {t("showAdvancedCron")}
@@ -256,16 +264,19 @@ function ScheduleSection() {
                   id="backupCronExpression"
                   placeholder="0 4 * * *"
                   className="max-w-60"
-                  value={cron}
+                  value={cron ?? ""}
                   onChange={(e) => {
-                    setCronDraft(e.target.value || null)
+                    interval.onCronChange()
+                    setCronDraft(e.target.value)
                   }}
+                  aria-invalid={interval.invalid}
                 />
+                <ScheduleIntervalError interval={interval} />
                 <button
                   type="button"
                   className="text-muted-foreground hover:text-foreground text-xs underline"
                   onClick={() => {
-                    setShowCronInput(false)
+                    interval.switchMode(false)
                   }}
                 >
                   {t("hideAdvancedCron")}
@@ -295,11 +306,101 @@ function ScheduleSection() {
 
         <Button
           size="sm"
-          disabled={!dirty || isSaving}
+          disabled={!dirty || isSaving || interval.invalid}
           onClick={() => void handleSave()}
         >
           {isSaving ? t("saving") : t("saveSchedule")}
         </Button>
+      </CardContent>
+    </Card>
+  )
+}
+
+const DEFAULT_DEV_DUMP_BOOK_COUNT = 10
+
+function DevelopmentSection() {
+  const t = useTranslation("SettingsPage.tabs.backups")
+  const [dialogOpen, setDialogOpen] = useState(false)
+  const [bookCount, setBookCount] = useState(
+    String(DEFAULT_DEV_DUMP_BOOK_COUNT),
+  )
+  const postDownload = usePostDownload()
+
+  const parsedBookCount = Number(bookCount)
+  const isValidBookCount =
+    Number.isInteger(parsedBookCount) && parsedBookCount >= 1
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>{t("developmentTitle")}</CardTitle>
+        <CardDescription>{t("developmentDescription")}</CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => {
+            setDialogOpen(true)
+          }}
+        >
+          <icon.Flask aria-hidden />
+          {t("downloadDevDump")}
+        </Button>
+
+        <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>{t("devDumpDialogTitle")}</DialogTitle>
+              <DialogDescription>
+                {t("devDumpDialogDescription")}
+              </DialogDescription>
+            </DialogHeader>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="devDumpBookCount">
+                {t("devDumpBookCountLabel")}
+              </Label>
+              <Input
+                id="devDumpBookCount"
+                type="number"
+                min={1}
+                step={1}
+                className="max-w-40"
+                value={bookCount}
+                onChange={(e) => {
+                  setBookCount(e.target.value)
+                }}
+              />
+              <p className="text-muted-foreground text-xs">
+                {t("devDumpBookCountHint")}
+              </p>
+            </div>
+
+            <DialogFooter>
+              <Button
+                variant="ghost"
+                onClick={() => {
+                  setDialogOpen(false)
+                }}
+              >
+                {t("cancel")}
+              </Button>
+              <Button
+                disabled={!isValidBookCount}
+                onClick={() => {
+                  postDownload.download("/api/v2/backups/dev-dump", {
+                    bookCount: parsedBookCount,
+                  })
+                  setDialogOpen(false)
+                }}
+              >
+                {t("devDumpDownload")}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+        {postDownload.form}
       </CardContent>
     </Card>
   )
@@ -310,6 +411,7 @@ export function BackupsTab() {
     <div className="space-y-6">
       <BackupsSection />
       <ScheduleSection />
+      <DevelopmentSection />
     </div>
   )
 }

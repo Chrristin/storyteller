@@ -1,6 +1,6 @@
 "use client"
 
-import { Skeleton } from "@v3/_/components/ui/skeleton"
+import { Skeleton } from "@storyteller/web-ui/skeleton"
 
 import { useUserPreferences } from "@/app/(v3)/v3/_/components/user-preferences-provider"
 

@@ -15,8 +15,9 @@
   ],
   "exclude": ["dist", "src/**/__tests__"],
   "references": [
+    { "path": "../alignment-reports" },
     { "path": "../epub" },
-    { "path": "../audiobook" },
+    { "path": "../audiobooks" },
     { "path": "../ghost-story" },
     { "path": "../media-types" }
   ]

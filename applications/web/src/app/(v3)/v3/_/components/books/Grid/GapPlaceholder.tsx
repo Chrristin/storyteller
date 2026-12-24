@@ -1,4 +1,4 @@
-import { useTranslation } from "@v3/_/hooks/use-translation"
+import { useTranslation } from "@storyteller/intl"
 
 /** A dashed amber stand-in for a series number the library does not have. */
 export function GapPlaceholder({ position }: { position: number }) {

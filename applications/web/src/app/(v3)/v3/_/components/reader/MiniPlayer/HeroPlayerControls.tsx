@@ -1,8 +1,9 @@
 "use client"
 
+import { useTranslation } from "@storyteller/intl"
+import { TooltipButton } from "@storyteller/web-ui/tooltip-button"
+
 import { SpeedMenu } from "@v3/_/components/reader/MiniPlayer/SpeedMenu"
-import { TooltipButton } from "@v3/_/components/ui/tooltip-button"
-import { useTranslation } from "@v3/_/hooks/use-translation"
 
 import { type BookWithRelations } from "@/database/books"
 import * as icon from "@/icons"

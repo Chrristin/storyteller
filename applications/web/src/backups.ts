@@ -1,7 +1,7 @@
 import { mkdir, readdir, rm, stat } from "node:fs/promises"
 import { join } from "node:path"
 
-import { scratchPath } from "@storyteller-platform/fs"
+import { scratchPath } from "@storyteller/fs"
 
 import { backupDatabase } from "@/database/connection"
 import { BACKUP_DIR } from "@/directories"
@@ -17,7 +17,7 @@ export type BackupInfo = {
 const AUTO_PREFIX = "storyteller-auto-"
 const MANUAL_PREFIX = "storyteller-manual-"
 
-function timestamp() {
+export function timestamp() {
   return new Date().toISOString().replace(/[:.]/g, "-")
 }
 

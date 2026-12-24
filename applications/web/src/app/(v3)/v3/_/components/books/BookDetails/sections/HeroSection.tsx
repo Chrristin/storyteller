@@ -3,6 +3,11 @@
 import { motion, useReducedMotion } from "motion/react"
 import { type RefObject, useLayoutEffect, useRef, useState } from "react"
 
+import { useCommon, useTranslation } from "@storyteller/intl"
+import { Button } from "@storyteller/web-ui/button"
+import { IconReadaloud } from "@storyteller/web-ui/icons"
+import { TooltipButton } from "@storyteller/web-ui/tooltip-button"
+
 import {
   AuthorEditor,
   NarratorEditor,
@@ -21,10 +26,8 @@ import { SendToKindleButton } from "@v3/_/components/books/SendToKindle"
 import { SeriesEditor } from "@v3/_/components/books/SeriesEditor"
 import { HeroPlayerControls } from "@v3/_/components/reader/MiniPlayer/HeroPlayerControls"
 import { useRegisterHeroPlayer } from "@v3/_/components/reader/MiniPlayer/heroPlayerPresence"
-import { Button } from "@v3/_/components/ui/button"
 import { V3Link } from "@v3/_/components/v3-link"
 import { useListenInMiniPlayer } from "@v3/_/hooks/use-listen-in-mini-player"
-import { useCommon, useTranslation } from "@v3/_/hooks/use-translation"
 import { bookDuration, bookPageCount } from "@v3/_/lib/bookMetrics"
 
 import { EditableText } from "@/app/(v3)/v3/_/components/books/BookDetails/EditableText"
@@ -36,11 +39,9 @@ import {
   DurationEdit,
   PageCountEdit,
 } from "@/app/(v3)/v3/_/components/books/BookDetails/MetricEdit"
-import { TooltipButton } from "@/app/(v3)/v3/_/components/ui/tooltip-button"
 import { cn } from "@/cn"
 import { usePermissions } from "@/hooks/usePermissions"
 import * as icon from "@/icons"
-import { IconReadaloud } from "@/icons/IconReadaloud"
 import {
   useDeleteUserBookRatingMutation,
   useSetUserBookRatingMutation,

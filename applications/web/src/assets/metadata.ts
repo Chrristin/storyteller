@@ -4,9 +4,9 @@ import {
   Audiobook,
   type AudiobookInputs,
   getAttachedImageFromPath,
-} from "@storyteller-platform/audiobook"
-import { type Epub, type EpubReader } from "@storyteller-platform/epub"
-import { MediaType } from "@storyteller-platform/media-types"
+} from "@storyteller/audiobooks"
+import { type Epub, type EpubReader } from "@storyteller/epub"
+import { MediaType } from "@storyteller/media-types"
 
 import { getAudiobookTracks } from "@/assets/audiobooks.ts"
 import {
@@ -592,7 +592,7 @@ export async function writeMetadataToEpub(
     await epub.removeCollection(0)
   }
 
-  // There was a bug in previous versions of @storyteller-platform/epub
+  // There was a bug in previous versions of @storyteller/epub
   // where removing collections did not properly remove their corresponding
   // group-position properties, so we clear them all out to remove
   // any junk
@@ -612,7 +612,7 @@ export async function writeMetadataToEpub(
     await epub.removeCreator(0)
   }
 
-  // There was a bug in previous versions of @storyteller-platform/epub
+  // There was a bug in previous versions of @storyteller/epub
   // where removing creators did not properly remove their corresponding
   // role or file-as properties, so we clear them all out to remove
   // any junk
@@ -659,7 +659,7 @@ export async function writeMetadataToEpub(
     (item) => item.properties["property"] === "storyteller:narrator",
   )
 
-  // There was a bug in previous versions of @storyteller-platform/epub
+  // There was a bug in previous versions of @storyteller/epub
   // where collections were incorrectly stored in `<belongs-to-collection>`
   // elements, instead of `<meta>` elements
   await epub.removeMetadata((item) => item.type === "belongs-to-collection")
@@ -806,6 +806,7 @@ export async function writeMetadataToAudiobook(
   const directory = book.audiobook.filepath
 
   const tracks = await getAudiobookTracks(directory)
+  let failure: Error | null = null
   let coverPath: null | string = null
   if (cover) {
     const ext =
@@ -848,10 +849,7 @@ export async function writeMetadataToAudiobook(
       await audiobook.saveAndClose()
     }
   } catch (e) {
-    logger.error({
-      err: e,
-      msg: `Failed to write metadata to audiobook ${book.title} ${book.assetDir}, skipping`,
-    })
+    failure = e instanceof Error ? e : new Error(String(e))
   }
 
   try {
@@ -891,4 +889,6 @@ export async function writeMetadataToAudiobook(
   } catch {
     // We might not have any processed audio files yet, which is fine
   }
+
+  if (failure) throw failure
 }

@@ -1,4 +1,3 @@
-import { type GuidedNavigationDocument } from "@readium/shared"
 /* eslint-disable @typescript-eslint/no-invalid-void-type */
 import {
   type BaseQueryFn,
@@ -8,7 +7,7 @@ import {
 } from "@reduxjs/toolkit/query/react"
 import { v4 as uuidv4 } from "uuid"
 
-import { type EmissionCapabilities } from "@storyteller-platform/ghost-story/emission-client"
+import { type EmissionCapabilities } from "@storyteller/ghost-story/emission-client"
 import {
   type BookMetadataCandidate,
   type BookMetadataProvider,
@@ -16,8 +15,8 @@ import {
   type CoverCandidate,
   type CoverSearchQuery,
   type MetadataSearchQuery,
-} from "@storyteller-platform/nodekit/types"
-import { type JsColor } from "@storyteller-platform/okmain"
+} from "@storyteller/nodekit/types"
+import { type JsColor } from "@storyteller/okmain"
 
 import {
   type AlignmentDecisions,
@@ -35,7 +34,6 @@ import {
 import { type UpgradeResult } from "@/app/api/v2/books/[bookId]/upgrade-epub/route"
 import { type BackupInfo } from "@/backups"
 import { type LinkRunResult } from "@/bookLinker"
-import { type ChapterAudio } from "@/chapterAudio"
 import {
   type ComicScanStatus,
   type ComicSeriesDetail,
@@ -148,8 +146,8 @@ import { type SeriesGap } from "@/seriesGaps"
 import { type ShelfFilter } from "@/shelves"
 import { type SortField } from "@/sort"
 import { type UUID } from "@/uuid"
-import { type StageName } from "@/work/jobStats"
 import { type RunConfig } from "@/work/runConfig"
+import { type Stage } from "@/work/stages"
 
 import { subscribeToEventStream } from "./eventStream"
 
@@ -560,13 +558,36 @@ export const api = createApi({
       }),
       providesTags: ["CacheUsage"],
     }),
-    clearBooksCache: build.mutation<void, { bookUuids?: UUID[] }>({
-      query: ({ bookUuids }) => ({
-        url: `/books/cache`,
+    clearBooksCache: build.mutation<
+      void,
+      { bookUuids?: UUID[]; includeEmissions?: boolean }
+    >({
+      query: ({ bookUuids, includeEmissions = true }) => ({
+        url: `/books/cache?includeEmissions=${includeEmissions.toString()}`,
         method: "DELETE",
         body: { bookUuids },
       }),
       invalidatesTags: ["CacheUsage"],
+    }),
+    transcodeAllBooks: build.mutation<
+      { enqueued: number; skipped: number },
+      void
+    >({
+      query: () => ({
+        url: `/books/transcode-all`,
+        method: "POST",
+      }),
+      invalidatesTags: ["Jobs"],
+    }),
+    renameTranscodeSuffix: build.mutation<
+      { queued: number },
+      { fromSuffix: string; toSuffix: string }
+    >({
+      query: ({ fromSuffix, toSuffix }) => ({
+        url: `/books/rename-transcode-suffix`,
+        method: "POST",
+        body: { fromSuffix, toSuffix },
+      }),
     }),
     recomputeAlignmentReports: build.mutation<
       { count: number },
@@ -698,6 +719,7 @@ export const api = createApi({
         path: string
         importMode?: string | null
         epub2ImportStrategy?: string | null
+        audioImportStrategy?: string | null
         collectionUuids?: UUID[]
       }
     >({
@@ -715,6 +737,7 @@ export const api = createApi({
         path?: string
         importMode?: string | null
         epub2ImportStrategy?: string | null
+        audioImportStrategy?: string | null
         collectionUuids?: UUID[]
       }
     >({
@@ -869,7 +892,7 @@ export const api = createApi({
       void,
       {
         uuid: UUID
-        restart?: "full" | "transcode" | "transcription" | "sync" | false
+        restart?: "full" | "transcription" | "sync" | false
         dismissGpuWarning?: boolean
         config?: Partial<RunConfig>
       }
@@ -2148,12 +2171,6 @@ export const api = createApi({
         responseHandler: "text",
       }),
     }),
-    getBookMediaOverlay: build.query<string, { bookUuid: UUID; href: string }>({
-      query: ({ bookUuid, href }) => ({
-        url: `/books/${bookUuid}/debug/media-overlay?href=${encodeURIComponent(href)}`,
-        responseHandler: "text",
-      }),
-    }),
 
     getInfiniteChangelog: build.infiniteQuery<
       ChangelogEntry[],
@@ -2612,21 +2629,19 @@ export const api = createApi({
     getAlignmentEstimate: build.query<
       {
         estimateSeconds: number | null
-        stageSeconds: Partial<Record<StageName, number>>
+        stageSeconds: Partial<Record<Stage, number>>
         sampleSize: number
       },
       {
         bookUuid: UUID
         engine: string
-        whisperModel: string | null
         restart: string | false
       }
     >({
-      query: ({ bookUuid, engine, whisperModel, restart }) => {
+      query: ({ bookUuid, engine, restart }) => {
         const params = new URLSearchParams()
         params.set("bookUuid", bookUuid)
         params.set("engine", engine)
-        if (whisperModel) params.set("whisperModel", whisperModel)
         if (restart) params.set("restart", restart)
         return `/jobs/estimate?${params.toString()}`
       },
@@ -2702,36 +2717,6 @@ export const api = createApi({
         { type: "BookAlignmentReport", id: uuid },
       ],
     }),
-    getBookChapterText: build.query<
-      string,
-      { uuid: UUID; updatedAt: string; href: string }
-    >({
-      query: ({ uuid, updatedAt, href }) => ({
-        url: `/books/${uuid}/read/${href
-          .split("/")
-          .map(encodeURIComponent)
-          .join("/")}?v=${new Date(updatedAt).getTime()}`,
-        responseHandler: "text",
-      }),
-    }),
-    getBookChapterGuidedNavigation: build.query<
-      GuidedNavigationDocument,
-      { uuid: UUID; updatedAt: string; href: string }
-    >({
-      query: ({ uuid, updatedAt, href }) => ({
-        url: `/books/${uuid}/read/~readium/guided-navigation.json?ref=${href
-          .split("/")
-          .map(encodeURIComponent)
-          .join("/")}&v=${new Date(updatedAt).getTime()}`,
-      }),
-    }),
-    getBookChapterAudio: build.query<
-      ChapterAudio,
-      { bookUuid: UUID; version: string; href: string }
-    >({
-      query: ({ bookUuid, version, href }) =>
-        `/books/${bookUuid}/debug/chapter-audio?href=${encodeURIComponent(href)}&v=${encodeURIComponent(version)}`,
-    }),
     getTranscodedAudio: build.query<TranscodedAudioFile[], { uuid: UUID }>({
       query: ({ uuid }) => `/books/${uuid}/transcoded-audio`,
       providesTags: (_result, _error, { uuid }) => [
@@ -2742,20 +2727,6 @@ export const api = createApi({
       query: ({ uuid }) => `/books/${uuid}/alignment-decisions`,
       providesTags: (_result, _error, { uuid }) => [
         { type: "BookAlignmentReport", id: uuid },
-      ],
-    }),
-    updateBookAlignmentDecisions: build.mutation<
-      AlignmentDecisions,
-      { uuid: UUID; decisions: AlignmentDecisions }
-    >({
-      query: ({ uuid, decisions }) => ({
-        url: `/books/${uuid}/alignment-decisions`,
-        method: "PUT",
-        body: decisions,
-      }),
-      invalidatesTags: (_result, _error, { uuid }) => [
-        { type: "BookAlignmentReport", id: uuid },
-        "Books",
       ],
     }),
     updateBookAlignmentOverrides: build.mutation<
@@ -3127,6 +3098,8 @@ export const {
   useCreateCollectionMutation,
   useCreateInviteMutation,
   useClearBooksCacheMutation,
+  useTranscodeAllBooksMutation,
+  useRenameTranscodeSuffixMutation,
   useGetBooksCacheUsageQuery,
   useGetMaintenanceStorageQuery,
   useClearImageCacheMutation,
@@ -3191,12 +3164,8 @@ export const {
   useGetJobsQuery,
   useGetAlignmentEstimateQuery,
   useGetBookAlignmentReportQuery,
-  useGetBookChapterTextQuery,
-  useGetBookChapterGuidedNavigationQuery,
-  useGetBookChapterAudioQuery,
   useGetTranscodedAudioQuery,
   useGetBookAlignmentDecisionsQuery,
-  useUpdateBookAlignmentDecisionsMutation,
   useUpdateBookAlignmentOverridesMutation,
   useCancelJobMutation,
   useReorderJobsMutation,
@@ -3325,7 +3294,6 @@ export const {
   useDeleteExternalRatingMutation,
   useImportBookCoverMutation,
   useGetBookOpfQuery,
-  useGetBookMediaOverlayQuery,
   useSendToKindleMutation,
   useLogoutMutation,
 } = api

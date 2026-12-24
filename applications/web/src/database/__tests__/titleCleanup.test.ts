@@ -20,7 +20,7 @@ import { ASSETS_DIR } from "@/directories"
 import { type UUID } from "@/uuid"
 
 const queueWritesToFiles = vi.fn(async (_uuid: string) => {})
-vi.mock("@/writeToFiles/fileWriteDistributor", () => ({
+vi.mock("@/writeToFiles/queue", () => ({
   queueWritesToFiles: (uuid: string) => queueWritesToFiles(uuid),
 }))
 

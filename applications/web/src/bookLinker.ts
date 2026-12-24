@@ -25,7 +25,7 @@ import {
 } from "@/metadata/match"
 import { subjectFromBook } from "@/metadata/subject"
 import { type UUID } from "@/uuid"
-import { queueWritesToFiles } from "@/writeToFiles/fileWriteDistributor"
+import { queueWritesToFiles } from "@/writeToFiles/queue"
 
 /**
  * Finds ebooks and audiobooks that are the same title but were imported as two

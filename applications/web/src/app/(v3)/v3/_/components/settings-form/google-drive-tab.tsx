@@ -3,12 +3,13 @@
 import { useEffect, useState } from "react"
 import { toast } from "sonner"
 
-import { Button } from "@v3/_/components/ui/button"
-import { Field, FieldDescription, FieldLabel } from "@v3/_/components/ui/field"
-import { Input } from "@v3/_/components/ui/input"
-import { Spinner } from "@v3/_/components/ui/spinner"
+import { useCommon, useTranslation } from "@storyteller/intl"
+import { Button } from "@storyteller/web-ui/button"
+import { Field, FieldDescription, FieldLabel } from "@storyteller/web-ui/field"
+import { Input } from "@storyteller/web-ui/input"
+import { Spinner } from "@storyteller/web-ui/spinner"
+
 import { V3Link } from "@v3/_/components/v3-link"
-import { useCommon, useTranslation } from "@v3/_/hooks/use-translation"
 
 import { DRIVE_PREFERENCES_PATH, driveRedirectUri } from "@/driveSync"
 import { usePermission } from "@/hooks/usePermission"

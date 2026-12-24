@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto"
-import { createWriteStream, rmSync } from "node:fs"
+import { constants, createWriteStream, rmSync } from "node:fs"
 import {
+  copyFile,
   cp,
   mkdir,
   readFile,
@@ -13,9 +14,9 @@ import { pipeline } from "node:stream/promises"
 
 import { ZipFile } from "yazl"
 
-import { scratchPath } from "@storyteller-platform/fs"
-import { type Kind, MediaType } from "@storyteller-platform/media-types"
-import { dirname, join, sep } from "@storyteller-platform/path"
+import { scratchPath } from "@storyteller/fs"
+import { type Kind, MediaType } from "@storyteller/media-types"
+import { dirname, join, sep } from "@storyteller/path"
 
 import { openZip } from "../zip.node.ts"
 
@@ -109,6 +110,12 @@ export class TmpFsAdapter implements EpubStorageAdapter {
     const path = this.diskPath(entry)
     await mkdir(dirname(path), { recursive: true })
     await writeFile(path, data, encoding)
+  }
+
+  async writeFromFile(entry: string, sourcePath: string): Promise<void> {
+    const path = this.diskPath(entry)
+    await mkdir(dirname(path), { recursive: true })
+    await copyFile(sourcePath, path, constants.COPYFILE_FICLONE)
   }
 
   async remove(entry: string): Promise<void> {

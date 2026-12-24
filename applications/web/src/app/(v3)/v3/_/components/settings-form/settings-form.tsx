@@ -2,16 +2,21 @@
 
 import { zodResolver } from "@hookform/resolvers/zod"
 import Link from "next/link"
+import { usePathname } from "next/navigation"
 import { type SingleParser, parseAsString, useQueryState } from "nuqs"
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react"
-import { type FieldErrors, useForm, useFormState } from "react-hook-form"
+import {
+  type FieldErrors,
+  useForm,
+  useFormState,
+  useWatch,
+} from "react-hook-form"
 import { toast } from "sonner"
 import { type z } from "zod"
 
-import { isCtcModelFamily } from "@storyteller-platform/ghost-story/constants"
-
-import { SiteHeader } from "@v3/_/components/site-header"
-import { Button } from "@v3/_/components/ui/button"
+import { isCtcModelFamily } from "@storyteller/ghost-story/constants"
+import { useCommon, useTranslation } from "@storyteller/intl"
+import { Button } from "@storyteller/web-ui/button"
 import {
   NavSidebar,
   NavSidebarBody,
@@ -22,19 +27,21 @@ import {
   NavSidebarSearch,
   NAV_SIDEBAR_WIDTH,
   type NavSidebarTab,
-} from "@v3/_/components/ui/nav-sidebar"
+} from "@storyteller/web-ui/nav-sidebar"
 import {
   PageContent,
   PageHeader,
   PageLayout,
   PageMain,
   PageSidebar,
-} from "@v3/_/components/ui/page-layout"
-import { Spinner } from "@v3/_/components/ui/spinner"
-import { TooltipButton } from "@v3/_/components/ui/tooltip-button"
+} from "@storyteller/web-ui/page-layout"
+import { Spinner } from "@storyteller/web-ui/spinner"
+import { TooltipButton } from "@storyteller/web-ui/tooltip-button"
+import { useIsMobile } from "@storyteller/web-ui/use-mobile"
+
+import { SiteHeader } from "@v3/_/components/site-header"
+import { V3Link } from "@v3/_/components/v3-link"
 import { DocumentTitle } from "@v3/_/hooks/use-document-title"
-import { useIsMobile } from "@v3/_/hooks/use-mobile"
-import { useCommon, useTranslation } from "@v3/_/hooks/use-translation"
 import { applyServerErrors } from "@v3/_/lib/form-errors"
 
 import {
@@ -45,7 +52,10 @@ import {
 } from "@/apiModels"
 import { useIsTauri } from "@/app/(v3)/v3/_/hooks/use-is-tauri"
 import { cn } from "@/cn"
-import { SettingsSchema } from "@/database/settingsTypes"
+import {
+  SettingsSchema,
+  resolveTranscodeSuffix,
+} from "@/database/settingsTypes"
 import { useInitialData } from "@/hooks/useInitialData"
 import * as icon from "@/icons"
 import {
@@ -61,11 +71,13 @@ import {
 import { BackupsTab } from "./backups-tab"
 import { ChangelogTab } from "./changelog-tab"
 import { FilesPage } from "./files-page"
+import { TranscodeSuffixRenameDialog } from "./files-tab"
 import { LogsTab } from "./logs-tab"
 import { MaintenanceTab } from "./maintenance-tab"
 import { MetadataPage } from "./metadata-page"
 import { ProcessingPage } from "./processing-page"
 import { QueueTab } from "./queue-tab"
+import { useScheduleInterval } from "./schedule-interval"
 import { ServerPage } from "./server-page"
 import { type IsMatch, SearchContext } from "./shared"
 import { TAB_ICONS } from "./tab-icons"
@@ -213,23 +225,8 @@ function settingsFormValues(settings: Settings) {
         : null,
     ctcServerUrl: settings.ctcServerUrl ?? "",
     ctcServerApiKey: settings.ctcServerApiKey ?? "",
-    whisperServerUrl: settings.whisperServerUrl ?? "",
-    whisperServerApiKey: settings.whisperServerApiKey ?? "",
     codec: settings.codec ?? "",
     bitrate: settings.bitrate ?? "",
-    googleCloudApiKey: settings.googleCloudApiKey ?? "",
-    azureSubscriptionKey: settings.azureSubscriptionKey ?? "",
-    azureServiceRegion: settings.azureServiceRegion ?? "",
-    amazonTranscribeRegion: settings.amazonTranscribeRegion ?? "",
-    amazonTranscribeAccessKeyId: settings.amazonTranscribeAccessKeyId ?? "",
-    amazonTranscribeSecretAccessKey:
-      settings.amazonTranscribeSecretAccessKey ?? "",
-    amazonTranscribeBucketName: settings.amazonTranscribeBucketName ?? "",
-    openAiApiKey: settings.openAiApiKey ?? "",
-    openAiOrganization: settings.openAiOrganization ?? "",
-    openAiBaseUrl: settings.openAiBaseUrl ?? "",
-    openAiModelName: settings.openAiModelName ?? "",
-    deepgramApiKey: settings.deepgramApiKey ?? "",
     disablePasswordLogin: settings.disablePasswordLogin,
     importRules: settings.importRules ?? [],
     autoIgnoreRules: settings.autoIgnoreRules ?? [],
@@ -276,18 +273,50 @@ export function SettingsForm({
   const { errors, dirtyFields, isDirty } = useFormState({
     control: form.control,
   })
+  const scanCron = useWatch({
+    control: form.control,
+    name: "scanCronExpression",
+  })
+  const interval = useScheduleInterval(scanCron)
   const errorCount = Object.keys(errors).length
 
+  const lastSavedAudioSuffix = useRef(settings.audioTranscodeSuffix)
+  const [suffixRename, setSuffixRename] = useState<{
+    from: string
+    to: string
+  } | null>(null)
+
   const onSubmit = async (data: z.output<typeof SettingsSchema>) => {
+    if (interval.invalid) {
+      const section = t("tabs.files.sections.scanning.title")
+      const field = interval.advanced
+        ? t("tabs.files.sections.scanning.cronExpression")
+        : t("tabs.files.sections.scanning.scanInterval")
+      toast.error(`${section}: ${field}`, {
+        description: interval.advanced
+          ? t("emptyCronExpression")
+          : t("invalidScheduleInterval"),
+      })
+      return
+    }
     const changed = Object.keys(dirtyFields) as (keyof Settings)[]
     const payload = Object.fromEntries(
       changed.map((key) => [key, data[key]]),
     ) as Partial<Settings>
 
+    if (interval.changed) payload.scanCronExpression = interval.expression
+
     try {
       const saved = await updateSettings(payload).unwrap()
+      const fromSuffix = resolveTranscodeSuffix(lastSavedAudioSuffix.current)
+      const toSuffix = resolveTranscodeSuffix(data.audioTranscodeSuffix)
+      lastSavedAudioSuffix.current = saved.audioTranscodeSuffix
+      interval.reset()
       form.reset(settingsFormValues(saved))
       toast.success(t("settingsSavedSuccessfully"))
+      if (fromSuffix !== toSuffix) {
+        setSuffixRename({ from: fromSuffix, to: toSuffix })
+      }
     } catch (error) {
       toast.error(applyServerErrors(form, error, t("failedToSaveSettings")))
     }
@@ -463,7 +492,7 @@ export function SettingsForm({
   const tabContent = (
     <>
       <DocumentTitle parts={[activeTabDef?.label, title]} />
-      {activeTab === "files" && <FilesPage />}
+      {activeTab === "files" && <FilesPage interval={interval} />}
       {activeTab === "metadata" && <MetadataPage />}
       {activeTab === "processing" && <ProcessingPage />}
       {activeTab === "server" && (
@@ -517,7 +546,7 @@ export function SettingsForm({
           <Button
             type="submit"
             form="settings-form"
-            disabled={isSaving || !isDirty}
+            disabled={isSaving || (!isDirty && !interval.changed)}
             size="sm"
           >
             {isSaving && <Spinner />}
@@ -568,6 +597,16 @@ export function SettingsForm({
     </SettingsFormProvider>
   )
 
+  const suffixRenameDialog = suffixRename ? (
+    <TranscodeSuffixRenameDialog
+      from={suffixRename.from}
+      to={suffixRename.to}
+      onDone={() => {
+        setSuffixRename(null)
+      }}
+    />
+  ) : null
+
   if (isMobile) {
     if (showMobileSidebar) {
       return (
@@ -603,7 +642,7 @@ export function SettingsForm({
                   <Button
                     type="submit"
                     form="settings-form"
-                    disabled={isSaving || !isDirty}
+                    disabled={isSaving || (!isDirty && !interval.changed)}
                     size="sm"
                   >
                     {isSaving && <Spinner />}
@@ -618,6 +657,8 @@ export function SettingsForm({
         {contentArea}
 
         {lockedKeys.size > 0 && <LockedSettingsBanner t={t} />}
+
+        {suffixRenameDialog}
       </div>
     )
   }
@@ -645,6 +686,8 @@ export function SettingsForm({
         {contentArea}
 
         {lockedKeys.size > 0 && <LockedSettingsBanner t={t} />}
+
+        {suffixRenameDialog}
       </PageMain>
     </PageLayout>
   )
@@ -740,6 +783,7 @@ function SettingsSidebar({
   searchQuery: string
   onSearchChange: (query: string) => void
 }) {
+  const pathname = usePathname()
   const t = useTranslation("SettingsPage")
 
   const settingsTabs = tabs.filter((tab) =>
@@ -753,6 +797,7 @@ function SettingsSidebar({
     <NavSidebar>
       <NavSidebarHeader
         title={t("title")}
+        linkComponent={V3Link}
         link={{
           href: "/preferences?tab=general",
           icon: icon.Settings2,
@@ -770,6 +815,8 @@ function SettingsSidebar({
         {settingsTabs.length > 0 && (
           <NavSidebarGroup label={t("sidebar.settings")}>
             <NavSidebarList
+              pathname={pathname}
+              linkComponent={V3Link}
               tabs={settingsTabs}
               activeTab={activeTab}
               onTabChange={onTabChange}
@@ -780,6 +827,8 @@ function SettingsSidebar({
         {administrationTabs.length > 0 && (
           <NavSidebarGroup label={t("sidebar.administration")}>
             <NavSidebarList
+              pathname={pathname}
+              linkComponent={V3Link}
               tabs={administrationTabs}
               activeTab={activeTab}
               onTabChange={onTabChange}

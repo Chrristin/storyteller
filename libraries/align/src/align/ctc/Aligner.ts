@@ -1,32 +1,48 @@
-import { readFile } from "node:fs/promises"
-import { basename as autoBasename } from "node:path"
+import { randomUUID } from "node:crypto"
+import { rm } from "node:fs/promises"
+import { availableParallelism } from "node:os"
+import { extname } from "node:path"
 import { basename, dirname, parse, relative } from "node:path/posix"
 
+import { AsyncSemaphore } from "@esfx/async-semaphore"
 import { enumerate, max } from "itertools"
 import memoize from "memoize"
 import { type Logger } from "pino"
 
+import {
+  type ReportChunkDebug,
+  type ReportClassification,
+  type ReportV4,
+  emptyReport,
+} from "@storyteller/alignment-reports"
+import { type AudiobookChapter, Audiobook } from "@storyteller/audiobooks"
 import {
   addLinkToXhtmlHead,
   Epub,
   getXhtmlBody,
   xmlId,
   type ManifestItem,
-} from "@storyteller-platform/epub"
+} from "@storyteller/epub"
+import { scratchPath } from "@storyteller/fs"
 import {
   type Timing,
   createAggregator,
   createTiming,
   formatDuration,
-} from "@storyteller-platform/ghost-story"
-import { type Mapping } from "@storyteller-platform/mapping"
-import { MediaType } from "@storyteller-platform/media-types"
+} from "@storyteller/ghost-story"
+import { type Mapping } from "@storyteller/mapping"
+import { MediaType } from "@storyteller/media-types"
 
+import { transcode } from "../../common/ffmpeg.ts"
 import { type EmissionsReader } from "../../emit/fs.ts"
 import { parseDom } from "../../markup/parseDom.ts"
 import { segmentChapter } from "../../markup/segmentation.ts"
 import { inlineFootnotes, liftText } from "../../markup/transform.ts"
-import { readTrackSource } from "../../process/trackSource.ts"
+import {
+  audioTrackName,
+  readaloudAudioHref,
+} from "../../process/audiobookFiles.ts"
+import { resolveVbrEncoding } from "../../process/processAudiobook.ts"
 import {
   READALOUD_STYLESHEET,
   type WrittenAudioChapter,
@@ -54,12 +70,6 @@ import {
   interpolateSentenceRanges,
   slotKey,
 } from "../interpolateSentenceRanges.ts"
-import {
-  type ReportChunkDebug,
-  type ReportClassification,
-  type ReportV4,
-  emptyReport,
-} from "../report-v4.ts"
 import { type PendingSpineItem, buildAlignerReport } from "../reportBuilder.ts"
 import { slugify, slugifiedWordRanges } from "../slugify.ts"
 
@@ -122,6 +132,35 @@ function previewOf(sentences: { text: string }[]): string {
  */
 const MAX_INTRA_SENTENCE_GAP_FRAMES = 150
 
+/**
+ * The minimum length for pace to be a reliable signal.
+ */
+const MIN_RUN_LENGTH_FOR_PACE_CHECK = 8
+
+/**
+ * Below this the tokens of a sentence are stacked on top of one another: even
+ * the fastest speech needs about two frames per character at 20 ms frames.
+ */
+const MIN_RUN_FRAMES_PER_CHAR = 2
+
+/**
+ * How far a dominant run may outpace its chapter pace. Beyond this,
+ * we suspect that the run includes characters spread past the actual
+ * sentence boundary.
+ */
+const MAX_RUN_FRAMES_PER_CHAR_FACTOR = 3
+
+/**
+ * Ceiling used when the chapter has no pace fit to compare against.
+ */
+const MAX_RUN_FRAMES_PER_CHAR_WITHOUT_PACE_FIT = 15
+
+export function maxRunFramesPerChar(chapterFramesPerChar: number) {
+  return chapterFramesPerChar > 0
+    ? chapterFramesPerChar * MAX_RUN_FRAMES_PER_CHAR_FACTOR
+    : MAX_RUN_FRAMES_PER_CHAR_WITHOUT_PACE_FIT
+}
+
 export interface AlignOptions {
   reportsPath?: string | null | undefined
   granularity?: "sentence" | "word" | null | undefined
@@ -136,6 +175,7 @@ export interface AlignOptions {
   dropUnread?: boolean | null | undefined
   decisions?: AlignmentDecisions | null | undefined
   autoExclude?: boolean | null | undefined
+  excludePaths?: string[] | null | undefined
 }
 
 /**
@@ -262,11 +302,15 @@ export function extendDominantRun(
   endOffset: number,
   runStart: number,
   runEnd: number,
+  chapterFramesPerChar: number,
 ): [number, number] {
   /* eslint-disable @typescript-eslint/no-non-null-assertion */
   const runStartFrame = alignments[runStart]!.startFrame
   const runEndFrame = alignments[runEnd]!.endFrame
-  const framesPerChar = (runEndFrame - runStartFrame) / (runEnd + 1 - runStart)
+  const framesPerChar = Math.min(
+    (runEndFrame - runStartFrame) / (runEnd + 1 - runStart),
+    maxRunFramesPerChar(chapterFramesPerChar),
+  )
 
   let startFrame = runStartFrame
   if (runStart > startOffset) {
@@ -324,6 +368,8 @@ export class Aligner {
 
   private titles = new Map<string, string>()
 
+  private audioConversions = new AsyncSemaphore(availableParallelism())
+
   constructor(
     public epub: Epub,
     private audiofiles: string[],
@@ -335,6 +381,7 @@ export class Aligner {
     private abortSignal?: AbortSignal | null,
     private behaviour: RangeBehaviour = LEGACY_RANGE_BEHAVIOUR,
     private exclusions: ExclusionOptions = NO_EXCLUSIONS,
+    private audiobookDir: string | null = null,
   ) {
     this.audiofileFrames = new Map()
     this.audiofileEmissionTimings = new Map()
@@ -385,7 +432,10 @@ export class Aligner {
 
   private excludedAudio(): [string, [number, number]][] {
     const byName = new Map(
-      this.audiofiles.map((audiofile) => [basename(audiofile), audiofile]),
+      this.audiofiles.map((audiofile) => [
+        audioTrackName(audiofile, this.audiobookDir),
+        audiofile,
+      ]),
     )
     const ranges: [string, [number, number]][] = []
     for (const exclusion of this.exclusions.decisions.audio) {
@@ -492,9 +542,7 @@ export class Aligner {
       audiofiles.map(async (audiofile) => {
         this.abortSignal?.throwIfAborted()
 
-        const base = autoBasename(audiofile)
-
-        const epubAudioHref = `Audio/${encodeURIComponent(base)}`
+        const epubAudioHref = readaloudAudioHref(audiofile, this.audiobookDir)
 
         // Make sure this file hasn't already been added
         // from a previous chapter
@@ -511,19 +559,65 @@ export class Aligner {
         const duration = this.audioFileDurations[audiofile]!
         this.totalDuration += duration
 
-        const audio = await readFile(audiofile)
-
-        const mediaType = MediaType.fromPath(base)?.mime
-        await this.epub.addManifestItem(
-          {
-            id,
-            href: epubAudioHref,
-            mediaType,
-          },
-          audio,
+        const mediaType = MediaType.fromPath(audiofile)?.mime
+        await this.withSeekableAudio(audiofile, (filepath) =>
+          this.epub.addManifestItem(
+            { id, href: epubAudioHref, mediaType },
+            { filepath },
+          ),
         )
       }),
     )
+  }
+
+  private async withSeekableAudio(
+    audiofile: string,
+    add: (filepath: string) => Promise<void>,
+  ) {
+    await this.audioConversions.wait()
+    try {
+      this.abortSignal?.throwIfAborted()
+
+      const encoding = await resolveVbrEncoding(audiofile, null, this.logger)
+      if (!encoding?.codec) {
+        await add(audiofile)
+        return
+      }
+
+      const converted = scratchPath(
+        `storyteller-align-cbr-${randomUUID()}${extname(audiofile)}`,
+      )
+      try {
+        await transcode(
+          audiofile,
+          converted,
+          encoding,
+          this.abortSignal,
+          this.logger,
+        )
+        await add(converted)
+      } finally {
+        await rm(converted, { force: true })
+      }
+    } finally {
+      this.audioConversions.release()
+    }
+  }
+
+  private async readChapterMarks(audiofiles: string[]) {
+    const marks = new Map<string, AudiobookChapter[]>()
+    for (const audiofile of new Set(audiofiles)) {
+      try {
+        using audiobook = await Audiobook.from(audiofile)
+        marks.set(audiofile, await audiobook.getChapters())
+      } catch (err) {
+        this.logger?.warn({
+          msg: `Failed to read the chapters of ${audiofile}`,
+          err,
+        })
+      }
+    }
+    return marks
   }
 
   private async addMediaOverlay(
@@ -554,6 +648,7 @@ export class Aligner {
           sentenceIdToFragment,
           wordIdToFragment,
           holes,
+          this.audiobookDir,
         ),
       ),
       "xml",
@@ -575,6 +670,7 @@ export class Aligner {
     emissionsStart: number,
     emissionsEnd: number,
     anchors: Match[],
+    chapterFramesPerChar: number,
     paddedChapterBoundaries: [number, number],
     unpaddedChapterBoundaries: [number, number],
     timing: Timing,
@@ -684,6 +780,7 @@ export class Aligner {
         paddedChapterBoundaries,
         unpaddedChapterBoundaries,
         droppedSentences,
+        chapterFramesPerChar,
       ),
     )
 
@@ -747,6 +844,7 @@ export class Aligner {
     paddedChapterBoundaries: [number, number],
     unpaddedChapterBoundaries: [number, number],
     droppedSentences: Set<number>,
+    chapterFramesPerChar: number,
   ) {
     /* eslint-disable @typescript-eslint/no-non-null-assertion */
     const sentenceRanges: SentenceRange[] = []
@@ -815,7 +913,11 @@ export class Aligner {
         (alignments[runEnd]!.endFrame - alignments[runStart]!.startFrame) /
         runLength
 
-      if (runLength > 8 && (runFramesPerChar < 2 || runFramesPerChar > 15)) {
+      if (
+        runLength >= MIN_RUN_LENGTH_FOR_PACE_CHECK &&
+        (runFramesPerChar < MIN_RUN_FRAMES_PER_CHAR ||
+          runFramesPerChar > maxRunFramesPerChar(chapterFramesPerChar))
+      ) {
         skippedSentences.add(i)
         continue
       }
@@ -826,6 +928,7 @@ export class Aligner {
         endOffset,
         runStart,
         runEnd,
+        chapterFramesPerChar,
       )
       const startFrame = this.refineStartFrame(
         runStartFrame + this.boundaryOffset.start,
@@ -1050,6 +1153,7 @@ export class Aligner {
     emissionsStart: number,
     emissionsEnd: number,
     anchors: Match[],
+    chapterFramesPerChar: number,
     paddedChapterBoundaries: [number, number],
     unpaddedChapterBoundaries: [number, number],
     timing: Timing,
@@ -1082,6 +1186,7 @@ export class Aligner {
       emissionsStart,
       emissionsEnd,
       anchors,
+      chapterFramesPerChar,
       paddedChapterBoundaries,
       unpaddedChapterBoundaries,
       timing,
@@ -1179,22 +1284,41 @@ export class Aligner {
     locale: Intl.Locale,
   ) {
     const spine = await this.epub.getSpineItems()
-    const classifications = await classifySpine(this.epub, { locale })
+    const classifications = await classifySpine(this.epub)
 
-    for (let index = 0; index < spine.length; index++) {
-      this.abortSignal?.throwIfAborted()
-      onProgress?.(index / spine.length)
+    const details = (
+      await Promise.all(
+        spine.map(async (item, index) => {
+          // oxlint-disable-next-line typescript/no-non-null-assertion
+          const classification = classifications[index]!
+          const decision = this.exclusions.decisions.chapters[item.href] ?? null
 
-      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-      const spineItem = spine[index]!
-      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-      const classification = classifications[index]!
+          const size = chapterAligned(
+            classification,
+            decision,
+            this.exclusions.autoExclude,
+          )
+            ? (await this.epub.readXhtmlItemContents(item.id, "text")).length
+            : 0
 
-      this.logger?.info(
-        `Aligning epub item #${index} : ${basename(spineItem.href)}`,
+          return {
+            item,
+            index,
+            size,
+            classification,
+          }
+        }),
       )
+    ).toSorted((a, b) => b.size - a.size)
 
-      await this.processSpineItem(index, spineItem, classification, locale)
+    let i = 0
+    for (const { item, index, classification } of details) {
+      this.abortSignal?.throwIfAborted()
+      onProgress?.(i++ / spine.length)
+
+      this.logger?.info(`Aligning epub item #${index} : ${basename(item.href)}`)
+
+      await this.processSpineItem(index, item, classification, locale)
     }
 
     const stats = this.timing.getStats()
@@ -1450,6 +1574,7 @@ export class Aligner {
         start,
         end,
         boundaries.anchors,
+        boundaries.slope,
         [chunkEvidenceHead, chunkEvidenceTail],
         [chunkMatchedHead, chunkMatchedTail],
         timing,
@@ -1581,24 +1706,17 @@ export class Aligner {
       this.behaviour,
     )
 
-    const sources = new Map(
-      await Promise.all(
-        this.audiofiles.map(
-          async (file) => [file, await readTrackSource(file)] as const,
-        ),
-      ),
+    const chapterMarks = await this.readChapterMarks(
+      this.behaviour.audioChapterSeconds === null
+        ? []
+        : holes.filter((hole) => hole.boundary).map((hole) => hole.audiofile),
     )
     const spine = audioChapterSpine(this.pendingSpine.values())
-    const { chapters, remaining } = planAudioChapters(
-      holes,
-      this.behaviour,
-      this.audioFileDurations,
-      {
-        trackTitle: (file) => sources.get(file)?.title ?? null,
-        chapterTitle: spine.chapterTitle,
-        excludedBetween: spine.excludedBetween,
-      },
-    )
+    const { chapters, remaining } = planAudioChapters(holes, this.behaviour, {
+      chapterMarks: (audiofile) => chapterMarks.get(audiofile) ?? [],
+      chapterTitle: spine.chapterTitle,
+      excludedBetween: spine.excludedBetween,
+    })
 
     const holesByChapter = new Map<string, ChapterHole[]>()
     for (const hole of remaining) {
@@ -1637,14 +1755,19 @@ export class Aligner {
       this.languageOverride ??
       (await this.epub.getLanguage()) ??
       new Intl.Locale("en-US")
-    this.audioChapters = await writeAudioChapters(this.epub, chapters, locale)
+    this.audioChapters = await writeAudioChapters(
+      this.epub,
+      chapters,
+      locale,
+      this.audiobookDir,
+    )
     await this.addAudio(
       this.audioChapters.flatMap((chapter) =>
         chapter.holes.map((hole) => hole.audiofile),
       ),
     )
 
-    this.report = await this.buildReport(collapsed, remaining, sources)
+    this.report = await this.buildReport(collapsed, remaining)
 
     await this.epub.addMetadata({
       type: "meta",
@@ -1674,15 +1797,14 @@ export class Aligner {
   private async buildReport(
     ranges: SentenceRange[],
     holes: Hole[],
-    sources: Map<string, Awaited<ReturnType<typeof readTrackSource>>>,
   ): Promise<ReportV4> {
     const finalSpine = await this.epub.getSpineItems()
     return buildAlignerReport({
       aligner: "ctc",
       autoExclude: this.exclusions.autoExclude,
       audiofiles: this.audiofiles,
+      audiobookDir: this.audiobookDir,
       durations: this.audioFileDurations,
-      sources,
       spineIndex: new Map(finalSpine.map((item, i) => [item.id, i])),
       pending: this.pendingSpine.values(),
       ranges,

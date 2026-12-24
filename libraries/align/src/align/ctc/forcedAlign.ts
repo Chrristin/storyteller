@@ -1,6 +1,6 @@
 import { enumerate, range } from "itertools"
 
-import { type Emissions } from "@storyteller-platform/ghost-story"
+import { type Emissions } from "@storyteller/ghost-story"
 
 import { type Match } from "./search.ts"
 
@@ -235,7 +235,7 @@ type Segment = {
   emissionsStart: number
 }
 
-const STAR_SCORE = -3
+const STAR_SCORE = 0
 
 export function ctcForcedAlign(
   baseline: string,

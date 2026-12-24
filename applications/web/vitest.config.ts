@@ -9,12 +9,13 @@ export default defineConfig({
   },
   ssr: {
     resolve: {
-      // Resolve @storyteller-platform/epub to src rather than dist
+      // Resolve @storyteller/epub to src rather than dist
       conditions: ["@storyteller", ...defaultServerConditions],
     },
   },
   test: {
     include: ["src/**/*.test.ts"],
+    setupFiles: ["src/__tests__/harness/workerDataDir.ts"],
     env: {
       STORYTELLER_DATA_DIR: join(
         import.meta.dirname,
@@ -33,7 +34,7 @@ export default defineConfig({
   },
   oxc: {
     jsx: {
-      // Disable warnings about using namespaced names with @storyteller-platform/epub's
+      // Disable warnings about using namespaced names with @storyteller/epub's
       // JSX runtime
       throwIfNamespace: false,
     },

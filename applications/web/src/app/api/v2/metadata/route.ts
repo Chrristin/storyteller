@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server"
 
-import { asMetadataProvider } from "@storyteller-platform/nodekit"
+import { asMetadataProvider } from "@storyteller/nodekit"
 
 import { withHasPermission } from "@/auth/auth"
 import { getNodeKit } from "@/services/nodekitService"

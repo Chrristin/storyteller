@@ -3,7 +3,7 @@ import { z } from "zod"
 import {
   type BookMetadataCandidate,
   METADATA_PROVIDERS,
-} from "@storyteller-platform/nodekit/types"
+} from "@storyteller/nodekit/types"
 
 import { type ImportableField } from "@/fields"
 import { normalizeLanguage } from "@/metadata/language"

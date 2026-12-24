@@ -7,7 +7,7 @@ import {
   PlusIcon,
 } from "lucide-react-native"
 import { Fragment } from "react"
-import { View } from "react-native"
+import { Linking, Platform, View } from "react-native"
 import { ScrollView } from "react-native-gesture-handler"
 
 import { LoadingView } from "@/components/LoadingView"
@@ -25,6 +25,7 @@ import { DiscordIcon } from "@/icons/DiscordIcon"
 import { useLibraryLook } from "@/lib/libraryLook"
 import { usesSystemHeader } from "@/lib/nativeChrome"
 import { type TiltLevel } from "@/lib/tilt"
+import { requestNotificationPermission } from "@/lib/notificationPermission"
 import {
   useDeleteServerMutation,
   useGetGlobalPreferencesQuery,
@@ -191,6 +192,41 @@ export default function Settings() {
           </View>
         </View>
         <ReadingSettings />
+        {Platform.OS === "android" && (
+          <View className="mt-8">
+            <Text variant="h2">Downloads</Text>
+            <Text variant="p" className="text-sm">
+              Storyteller can show a notification with download progress, so you
+              can follow downloads while the app is in the background.
+            </Text>
+            <View className="my-3 w-full flex-row items-center gap-10">
+              <Text maxFontSizeMultiplier={1} className="text-lg">
+                Show download notification
+              </Text>
+              <Switch
+                checked={preferences.downloadNotifications === true}
+                onCheckedChange={async (value) => {
+                  if (!value) {
+                    updatePreference({
+                      name: "downloadNotifications",
+                      value: false,
+                    })
+                    return
+                  }
+
+                  const result = await requestNotificationPermission()
+                  if (result === "blocked") {
+                    await Linking.openSettings()
+                  }
+                  updatePreference({
+                    name: "downloadNotifications",
+                    value: result === "granted",
+                  })
+                }}
+              />
+            </View>
+          </View>
+        )}
         <View className="bg-card border-border mb-4 gap-3 rounded-xl border p-4">
           <Text variant="h2">Library look</Text>
           <View className="gap-2">

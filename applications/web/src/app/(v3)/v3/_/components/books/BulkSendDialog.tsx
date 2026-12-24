@@ -2,7 +2,7 @@
 
 import { type ReactNode } from "react"
 
-import { Button } from "@v3/_/components/ui/button"
+import { Button } from "@storyteller/web-ui/button"
 import {
   Dialog,
   DialogContent,
@@ -10,8 +10,8 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@v3/_/components/ui/dialog"
-import { Spinner } from "@v3/_/components/ui/spinner"
+} from "@storyteller/web-ui/dialog"
+import { Spinner } from "@storyteller/web-ui/spinner"
 
 import { type DriveSyncTally } from "@/driveSync"
 import * as icon from "@/icons"

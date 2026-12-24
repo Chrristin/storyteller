@@ -1,13 +1,14 @@
 "use client"
 
-import { SiteHeader } from "@v3/_/components/site-header"
 import {
   PageContent,
   PageHeader,
   PageLayout,
   PageMain,
-} from "@v3/_/components/ui/page-layout"
-import { Spinner } from "@v3/_/components/ui/spinner"
+} from "@storyteller/web-ui/page-layout"
+import { Spinner } from "@storyteller/web-ui/spinner"
+
+import { SiteHeader } from "@v3/_/components/site-header"
 import { V3Link } from "@v3/_/components/v3-link"
 
 import { useListComicSeriesQuery } from "@/store/api"

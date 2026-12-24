@@ -2,8 +2,8 @@ import { type Dirent } from "node:fs"
 import { readdir, realpath } from "node:fs/promises"
 import { basename, extname, join, resolve } from "node:path"
 
-import { Epub, MemoryAdapter } from "@storyteller-platform/epub"
-import { isHiddenFile } from "@storyteller-platform/fs"
+import { Epub, MemoryAdapter } from "@storyteller/epub"
+import { isHiddenFile } from "@storyteller/fs"
 
 import { isInsideInternalDirectory } from "@/assets/library/internalDirs"
 import { pathBelongsTo } from "@/assets/library/paths"
@@ -12,6 +12,7 @@ import { type BookWithRelations } from "@/database/books"
 import { getIgnorePaths } from "@/database/importRules"
 import { getSetting } from "@/database/settings"
 import {
+  type AudioImportStrategy,
   type Epub2ImportStrategy,
   type ImportMode,
   renderEpubSuffix,
@@ -182,6 +183,7 @@ export type ListCandidatesOpts = {
   importRoot?: string
   importMode?: ImportMode
   epub2ImportStrategy?: Epub2ImportStrategy
+  audioImportStrategy?: AudioImportStrategy
 }
 
 type UUIDList = Candidate["collections"]
@@ -363,6 +365,9 @@ export async function listBookCandidates(
       ...(opts.importMode && { importMode: opts.importMode }),
       ...(opts.epub2ImportStrategy && {
         epub2ImportStrategy: opts.epub2ImportStrategy,
+      }),
+      ...(opts.audioImportStrategy && {
+        audioImportStrategy: opts.audioImportStrategy,
       }),
       ...(folderOwner &&
         !folderOwner.audiobook && { existingBook: folderOwner }),

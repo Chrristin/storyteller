@@ -1,5 +1,5 @@
 {
-  "name": "@storyteller-platform/crengine-xpointer",
+  "name": "@storyteller/crengine-xpointer",
   "description": "Resolve and build koreader/crengine \"xpointers\" against an @xmldom/xmldom tree",
   "keywords": [
     "crengine",
@@ -9,7 +9,7 @@
     "xml",
     "xmldom"
   ],
-  "version": "0.1.0",
+  "version": "0.1.1",
   "repository": {
     "type": "git",
     "url": "https://gitlab.com/storyteller-platform/storyteller"

@@ -1,6 +1,6 @@
 {
-  "name": "@storyteller-platform/epub",
-  "version": "1.1.0",
+  "name": "@storyteller/epub",
+  "version": "1.1.2",
   "type": "module",
   "types": "dist/index.d.ts",
   "license": "MIT",
@@ -96,9 +96,9 @@
   },
   "dependencies": {
     "@esfx/async-readerwriterlock": "^1.0.0",
-    "@storyteller-platform/fs": "workspace:^",
-    "@storyteller-platform/media-types": "workspace:^",
-    "@storyteller-platform/path": "workspace:^",
+    "@storyteller/fs": "workspace:^",
+    "@storyteller/media-types": "workspace:^",
+    "@storyteller/path": "workspace:^",
     "@xmldom/xmldom": "catalog:",
     "@zip.js/zip.js": "catalog:",
     "mem": "^8.0.0",

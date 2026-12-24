@@ -3,7 +3,17 @@
 import { useMemo, useState } from "react"
 import { toast } from "sonner"
 
-import { type JsColor } from "@storyteller-platform/okmain"
+import { useCommon, useTranslation } from "@storyteller/intl"
+import { type JsColor } from "@storyteller/okmain"
+import { Button } from "@storyteller/web-ui/button"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@storyteller/web-ui/dialog"
 
 import { Cover } from "@v3/_/components/books/Cover"
 import {
@@ -17,16 +27,6 @@ import {
   coverSwatches,
   resolveCoverColors,
 } from "@v3/_/components/books/coverSwatches"
-import { Button } from "@v3/_/components/ui/button"
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@v3/_/components/ui/dialog"
-import { useCommon, useTranslation } from "@v3/_/hooks/use-translation"
 
 import { cn } from "@/cn"
 import { type BookWithRelations } from "@/database/books"

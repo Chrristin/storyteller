@@ -1,5 +1,5 @@
-import { Audiobook } from "@storyteller-platform/audiobook"
-import { type InMemoryEpubReader } from "@storyteller-platform/epub"
+import { Audiobook } from "@storyteller/audiobooks"
+import { type InMemoryEpubReader } from "@storyteller/epub"
 
 import { getAudiobookTracks } from "@/assets/audiobooks.ts"
 import { openOrUpgradeEpub } from "@/assets/library/scanner/create-book"
@@ -33,7 +33,7 @@ export const openEpubStep = defineStep(
               missing: false,
               status: input.book.readaloud?.status ?? "ALIGNED",
               currentStage:
-                input.book.readaloud?.currentStage ?? "SPLIT_TRACKS",
+                input.book.readaloud?.currentStage ?? "TRANSCRIBE_CHAPTERS",
             },
           }
         : { ebook: { filepath: effectivePath, missing: false } },

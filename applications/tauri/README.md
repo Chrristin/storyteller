@@ -21,8 +21,8 @@ native window. The runtime layout mirrors the Docker runner stage and
   ports, spawns `node server.js` with the same env the Docker image uses, polls
   `/api/health`, and then navigates the window to the local server. On quit it
   SIGTERMs the server so readium and sqlite shut down cleanly.
-- whisper.cpp is not bundled: ghost-story downloads the right variant (CoreML on
-  Apple Silicon) on first transcription, same as always.
+- The CTC emission runtime is staged with the web server; models are downloaded
+  and cached by `estie` on demand.
 
 Server logs land in the app data dir as `server.log`
 (`~/Library/Application Support/dev.storyteller-platform.tauri/` on macOS).
@@ -31,7 +31,7 @@ Library data lives in `data/` next to it.
 ## Building
 
 ```sh
-yarn workspace @storyteller-platform/tauri build
+yarn workspace @storyteller/tauri build
 ```
 
 That runs fetch-binaries + assemble-runtime (including the full web build) and
@@ -40,8 +40,8 @@ then `tauri build`. Artifacts land in `src-tauri/target/release/bundle/`.
 After changing only the shell, skip the web rebuild:
 
 ```sh
-yarn workspace @storyteller-platform/tauri assemble-runtime --skip-build
-yarn workspace @storyteller-platform/tauri build:app-only
+yarn workspace @storyteller/tauri assemble-runtime --skip-build
+yarn workspace @storyteller/tauri build:app-only
 ```
 
 Requires: Rust toolchain, plus the regular web build prerequisites.
@@ -93,8 +93,8 @@ need the key — updater artifacts are only produced in CI via
 
 ## Dev mode
 
-`yarn workspace @storyteller-platform/tauri dev` opens the window against the
-next dev server on `localhost:8001` — start `yarn dev:web` first. The boot flow
+`yarn workspace @storyteller/tauri dev` opens the window against the next dev
+server on `localhost:8001` — start `yarn dev:web` first. The boot flow
 (extract/spawn) is skipped in debug builds; set `STORYTELLER_TAURI_BOOT=1` to
 exercise it.
 
@@ -179,8 +179,8 @@ because the reader sniffs `AppleWebKit`). The web app checks either via
 
 ## Windows notes
 
-- Shutdown uses `taskkill /T /F` (no POSIX signals); whisper/okmain specifics
-  are handled on a separate branch.
+- Shutdown uses `taskkill /T /F` (no POSIX signals); native inference
+  dependencies are handled by the staged runtime.
 
 ## Distributing macOS builds
 
@@ -203,7 +203,7 @@ export APPLE_PASSWORD="app-specific-password"   # appleid.apple.com → app pass
 export APPLE_TEAM_ID="TEAMID"
 # ...or an App Store Connect API key instead:
 # export APPLE_API_ISSUER=... APPLE_API_KEY=... APPLE_API_KEY_PATH=...
-yarn workspace @storyteller-platform/tauri build
+yarn workspace @storyteller/tauri build
 ```
 
 ## Not yet done

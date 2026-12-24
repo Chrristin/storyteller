@@ -1,15 +1,8 @@
 import { rm } from "node:fs/promises"
 import { basename, extname } from "node:path"
 
-import {
-  Audiobook,
-  type AudiobookInputs,
-} from "@storyteller-platform/audiobook"
-import {
-  Epub,
-  type InMemoryEpubReader,
-  MemoryAdapter,
-} from "@storyteller-platform/epub"
+import { Audiobook, type AudiobookInputs } from "@storyteller/audiobooks"
+import { Epub, type InMemoryEpubReader, MemoryAdapter } from "@storyteller/epub"
 
 import { getAudiobookTracks } from "@/assets/audiobooks.ts"
 import { move } from "@/assets/fs"
@@ -253,7 +246,7 @@ export async function createBookFromOpenedEpub(
             readaloud: {
               filepath: candidate.filepath,
               status: "ALIGNED",
-              currentStage: "SPLIT_TRACKS",
+              currentStage: "TRANSCRIBE_CHAPTERS",
             },
             ...(candidate.collections?.length && {
               collections: candidate.collections,

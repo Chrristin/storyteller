@@ -4,16 +4,17 @@ import { useSearchParams } from "next/navigation"
 import { useState } from "react"
 import { toast } from "sonner"
 
-import { Button } from "@v3/_/components/ui/button"
+import { useTranslation } from "@storyteller/intl"
+import { Button } from "@storyteller/web-ui/button"
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@v3/_/components/ui/card"
-import { Spinner } from "@v3/_/components/ui/spinner"
-import { useTranslation } from "@v3/_/hooks/use-translation"
+} from "@storyteller/web-ui/card"
+import { Spinner } from "@storyteller/web-ui/spinner"
+
 import { cn } from "@v3/_/lib/utils"
 
 import { type DriveResult, parseDriveResult } from "@/driveSync"

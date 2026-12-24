@@ -6,7 +6,7 @@ import {
   type BookMetadataCandidate,
   type BookMetadataSearchResult,
   type MetadataSearchQuery,
-} from "@storyteller-platform/nodekit"
+} from "@storyteller/nodekit"
 
 import {
   type TestDbContext,

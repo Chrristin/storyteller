@@ -3,20 +3,21 @@
 import { useEffect, useMemo, useState } from "react"
 import { toast } from "sonner"
 
-import { SiteHeader } from "@v3/_/components/site-header"
-import { Badge } from "@v3/_/components/ui/badge"
-import { Button } from "@v3/_/components/ui/button"
-import { Checkbox } from "@v3/_/components/ui/checkbox"
-import { ConfirmDialog } from "@v3/_/components/ui/confirm-dialog"
+import { useTranslation } from "@storyteller/intl"
+import { Badge } from "@storyteller/web-ui/badge"
+import { Button } from "@storyteller/web-ui/button"
+import { Checkbox } from "@storyteller/web-ui/checkbox"
+import { ConfirmDialog } from "@storyteller/web-ui/confirm-dialog"
 import {
   PageContent,
   PageHeader,
   PageLayout,
   PageMain,
-} from "@v3/_/components/ui/page-layout"
-import { Spinner } from "@v3/_/components/ui/spinner"
+} from "@storyteller/web-ui/page-layout"
+import { Spinner } from "@storyteller/web-ui/spinner"
+
+import { SiteHeader } from "@v3/_/components/site-header"
 import { V3Link } from "@v3/_/components/v3-link"
-import { useTranslation } from "@v3/_/hooks/use-translation"
 
 import { cn } from "@/cn"
 import { type ReviewItem } from "@/database/hardcoverIdentity"

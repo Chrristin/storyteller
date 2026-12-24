@@ -65,6 +65,10 @@ import {
   down as addBookArchivedAtDown,
   up as addBookArchivedAtUp,
 } from "./1793300000000_add_book_archived_at"
+import {
+  down as insertDownloadNotificationsPreferenceDown,
+  up as insertDownloadNotificationsPreferenceUp,
+} from "./1797089591401_insert_download_notifications_preference"
 
 export const migrations = {
   "1757893743063_init": {
@@ -136,5 +140,9 @@ export const migrations = {
   "1793300000000_add_book_archived_at": {
     up: addBookArchivedAtUp,
     down: addBookArchivedAtDown,
+  },
+  "1797089591401_insert_download_notifications_preference": {
+    up: insertDownloadNotificationsPreferenceUp,
+    down: insertDownloadNotificationsPreferenceDown,
   },
 }

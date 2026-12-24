@@ -5,7 +5,7 @@ import { Readable } from "node:stream"
 import contentDisposition from "content-disposition"
 import { NextResponse } from "next/server"
 
-import { MediaType } from "@storyteller-platform/media-types"
+import { MediaType } from "@storyteller/media-types"
 
 import { withHasPermission } from "@/auth/auth"
 import { snapshotToTempFile } from "@/backups"
