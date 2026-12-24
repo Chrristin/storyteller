@@ -66,12 +66,12 @@ jobs:
         run: ./scripts/pre-install.mjs
 
       - name: Install
-        run: yarn workspaces focus @storyteller-platform/mobile
+        run: yarn workspaces focus @storyteller/mobile
 
       - name: Prebuild
         env:
           ANDROID_VERSION_CODE: ${{ github.run_number }}
-        run: yarn workspace @storyteller-platform/mobile expo prebuild -p android
+        run: yarn workspace @storyteller/mobile expo prebuild -p android
 
       - name: Use your signing key
         if: env.HAVE_KEY == 'true'
